@@ -6,60 +6,176 @@ import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger, CustomEase, SplitText);
 gsap.config({ nullTargetWarn: false });
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 export const EASE = {
   inOut: CustomEase.create('rajInOut', '0.76,0,0.24,1'),
   out: CustomEase.create('rajOut', '0.25,1,0.5,1'),
   in: CustomEase.create('rajIn', '0.5,0,0.75,0'),
 };
-export const DUR = { s: 0.4, l: 1.2, stagger: 0.1, delayReveal: 0.2 };
-
-export const BP = 992;
-export const isDesktop = () => window.innerWidth >= BP;
+export const DUR = { s: 0.4, l: 1.1, stagger: 0.08 };
 export const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = (n) => Math.round(n).toLocaleString('en-IN');
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Crossing the 992px breakpoint on resize reloads the page (layouts and pins differ).
-export function watchBreakpoint() {
-  const start = isDesktop();
-  let t;
-  const on = () => { clearTimeout(t); t = setTimeout(() => { if (isDesktop() !== start) window.location.reload(); }, 150); };
-  window.addEventListener('resize', on);
-  return () => window.removeEventListener('resize', on);
-}
-
+// ---------- Lenis (one instance for the whole app)
+let lenis = null;
 export function startLenis() {
-  const lenis = new Lenis({
-    duration: 1.2,
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    smoothWheel: true,
-    touchMultiplier: 2,
-    autoRaf: false,
-  });
+  if (lenis || prefersReduced()) return lenis;
+  lenis = new Lenis({ duration: 1.1, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true, touchMultiplier: 1.6, autoRaf: false });
   lenis.on('scroll', ScrollTrigger.update);
-  window.__lenis = lenis;
-  window.__ST = ScrollTrigger;
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
+  window.__lenis = lenis;
+  // stop smooth scroll while the menu or lightbox is open
+  const html = document.documentElement;
+  new MutationObserver(() => (html.classList.contains('lock') ? lenis.stop() : lenis.start())).observe(html, { attributes: true, attributeFilter: ['class'] });
   return lenis;
 }
-
-// Every in-page # link scrolls with lenis.scrollTo(target, {duration: 1.6}) (or natively when Lenis is off).
-export function bindAnchors(lenis, onNav) {
-  const click = (e) => {
-    const a = e.target.closest && e.target.closest('a[href^="#"]');
-    if (!a) return;
-    const id = a.getAttribute('href');
-    const target = id === '#top' || id === '#' ? 0 : document.querySelector(id);
-    if (target === null) return;
-    e.preventDefault();
-    onNav && onNav();
-    if (lenis) { lenis.start(); lenis.scrollTo(target, { duration: 1.6, force: true }); }
-    else if (target === 0) window.scrollTo(0, 0);
-    else target.scrollIntoView();
-    if (id !== '#top') history.replaceState(null, '', id);
-  };
-  document.addEventListener('click', click);
-  return () => document.removeEventListener('click', click);
+export const getLenis = () => lenis;
+export function scrollToTarget(target, immediate = false) {
+  if (lenis) lenis.scrollTo(target, { immediate, force: true, duration: 1.3, offset: typeof target === 'number' ? 0 : -90 });
+  else if (typeof target === 'number') window.scrollTo(0, target);
+  else target && target.scrollIntoView({ block: 'start' });
 }
+
+// ---------- intro gate: page heroes wait for the preloader / route curtain before playing
+let gate = Promise.resolve();
+let openGate = () => {};
+export function closeGate() { gate = new Promise((r) => (openGate = r)); }
+export function releaseGate() { openGate(); }
+export const afterGate = () => gate;
+
+// ---------- per-page effects, scoped to the page root and reverted on unmount
+export function pageFx(root) {
+  const reduced = prefersReduced();
+  const ctx = gsap.context(() => {}, root);
+  let alive = true;
+  if (reduced) return () => ctx.revert();
+
+  const q = (s) => [...root.querySelectorAll(s)];
+
+  ctx.add(() => {
+    // initial states before first paint
+    gsap.set(q('[data-split]'), { autoAlpha: 0 });
+    gsap.set(q('[data-fade]'), { y: 26, autoAlpha: 0 });
+    q('[data-stagger]').forEach((g) => gsap.set(g.children, { y: 34, autoAlpha: 0 }));
+    gsap.set(q('[data-bar]'), { scaleX: 0 });
+  });
+
+  (async () => {
+    await Promise.race([document.fonts ? document.fonts.ready : null, wait(2500)]);
+    if (!alive) return;
+    ctx.add(() => build(root, q));
+  })();
+
+  return () => { alive = false; ctx.revert(); };
+}
+
+function build(root, q) {
+  const heroEls = q('.hero [data-split], .hero [data-fade]');
+
+  // ---- headings: masked line reveal (SplitText)
+  q('[data-split]').forEach((h) => {
+    const inHero = !!h.closest('.hero');
+    SplitText.create(h, {
+      type: 'lines', mask: 'lines', autoSplit: true,
+      onSplit: (self) => {
+        gsap.set(h, { autoAlpha: 1 });
+        const vars = { yPercent: 110, duration: DUR.l, ease: EASE.out, stagger: DUR.stagger };
+        if (inHero) return gated(gsap.from(self.lines, { ...vars, paused: true, delay: 0.05 }));
+        return gsap.from(self.lines, { ...vars, scrollTrigger: { trigger: h, start: 'top 90%', once: true } });
+      },
+    });
+  });
+
+  // ---- hero fades wait for the gate
+  const heroFades = q('.hero [data-fade]');
+  if (heroFades.length) gated(gsap.to(heroFades, { y: 0, autoAlpha: 1, duration: DUR.l, ease: EASE.out, stagger: 0.09, delay: 0.25, paused: true }));
+
+  // ---- hero media: scale-down reveal + scroll parallax
+  q('.hero-media img').forEach((img) => {
+    gated(gsap.fromTo(img, { scale: 1.18 }, { scale: 1.06, duration: 2.2, ease: EASE.out, paused: true }));
+    gsap.to(img.parentElement, { yPercent: 16, ease: 'none', scrollTrigger: { trigger: img.closest('.hero'), start: 'top top', end: 'bottom top', scrub: true } });
+  });
+
+  // ---- fades outside the hero, batched
+  const fades = q('[data-fade]').filter((el) => !heroEls.includes(el));
+  if (fades.length) ScrollTrigger.batch(fades, {
+    start: 'top 92%', once: true,
+    onEnter: (els) => gsap.to(els, { y: 0, autoAlpha: 1, duration: DUR.l, ease: EASE.out, stagger: 0.08, overwrite: true }),
+  });
+
+  // ---- staggered groups (cards, lists)
+  q('[data-stagger]').forEach((g) => {
+    const kids = [...g.children];
+    ScrollTrigger.batch(kids, {
+      start: 'top 94%', once: true,
+      onEnter: (els) => gsap.to(els, { y: 0, autoAlpha: 1, duration: DUR.l, ease: EASE.out, stagger: 0.09, overwrite: true }),
+    });
+  });
+
+  // ---- image parallax inside framed photos
+  q('[data-parallax] img').forEach((img) => {
+    gsap.fromTo(img, { yPercent: -7 }, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+
+  // ---- count-ups
+  q('[data-count]').forEach((el) => {
+    const final = el.textContent;
+    const pre = el.dataset.pre || '';
+    const to = +el.dataset.count;
+    const from = el.dataset.from ? +el.dataset.from : null;
+    const o = { a: 0, b: 0 };
+    ScrollTrigger.create({
+      trigger: el, start: 'top 92%', once: true,
+      onEnter: () => gsap.to(o, {
+        a: from ?? to, b: to, duration: 1.6, ease: EASE.out,
+        onUpdate: () => (el.textContent = from !== null ? `${fmt(o.a)}–${fmt(o.b)}` : pre + fmt(o.b)),
+        onComplete: () => (el.textContent = final),
+      }),
+    });
+  });
+
+  // ---- bars
+  q('[data-bar]').forEach((b) => gsap.to(b, { scaleX: 1, duration: 1.4, ease: EASE.out, scrollTrigger: { trigger: b, start: 'top 94%', once: true } }));
+
+  // ---- marquee loops (speed up with scroll velocity)
+  q('.mq-row').forEach((row, i) => {
+    const track = row.querySelector('.mq-track');
+    const loop = gsap.fromTo(track, { xPercent: i % 2 ? -50 : 0 }, { xPercent: i % 2 ? 0 : -50, duration: 30, ease: 'none', repeat: -1 });
+    ScrollTrigger.create({
+      trigger: row, start: 'top bottom', end: 'bottom top',
+      onToggle: (s) => (s.isActive ? loop.play() : loop.pause()),
+      onUpdate: (s) => gsap.to(loop, { timeScale: 1 + Math.min(3, Math.abs(s.getVelocity()) / 700), duration: 0.2, overwrite: true, onComplete: () => gsap.to(loop, { timeScale: 1, duration: 0.8 }) }),
+    });
+  });
+
+  // ---- horizontal process (desktop, tall enough screens only)
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 1024px) and (min-height: 640px)', () => {
+    q('[data-hpin]').forEach((sec) => {
+      const track = sec.querySelector('.hp-track');
+      const bar = sec.querySelector('.hp-progress i');
+      const dist = () => Math.max(0, track.scrollWidth - track.parentElement.clientWidth);
+      gsap.to(track, {
+        x: () => -dist(), ease: 'none',
+        scrollTrigger: {
+          trigger: sec, pin: true, start: 'top top', end: () => `+=${dist()}`, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1,
+          onUpdate: (s) => bar && (bar.style.transform = `scaleX(${s.progress})`),
+        },
+      });
+    });
+  });
+
+  ScrollTrigger.sort();
+  ScrollTrigger.refresh();
+  // images that finish later must not shift trigger positions
+  let t;
+  q('img').forEach((img) => !img.complete && img.addEventListener('load', () => { clearTimeout(t); t = setTimeout(() => ScrollTrigger.refresh(), 120); }, { once: true }));
+}
+
+// play paused hero tweens once the gate opens
+function gated(tw) { afterGate().then(() => tw.play()); return tw; }
 
 export { gsap, ScrollTrigger, SplitText };

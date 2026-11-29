@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { site, productOptions, waLink } from '../data.js';
+import { Arrow } from './ui.jsx';
 
 const empty = { name: '', company: '', phone: '', email: '', city: '', product: '', qty: '', msg: '' };
 
@@ -9,6 +11,7 @@ function validate(v) {
   const ph = v.phone.replace(/[\s\-()+]/g, '').replace(/^91(?=\d{10}$)/, '').replace(/^0(?=\d{10}$)/, '');
   if (!/^[6-9]\d{9}$/.test(ph)) e.phone = 'Enter a valid 10-digit Indian mobile number.';
   if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email)) e.email = "That email doesn't look right.";
+  if (v.city.trim().length < 2) e.city = 'Please enter your delivery city.';
   if (!v.product) e.product = "Choose a product (or 'Not sure yet').";
   if (v.qty && !(Number(v.qty) > 0)) e.qty = 'Enter tonnes per month as a number.';
   return e;
@@ -25,18 +28,18 @@ export default function ContactForm() {
   const form = useRef(null);
   const timer = useRef(0);
 
-  // Products section dispatches `raj:enquire` with {product, size}; we pre-fill the form.
+  // /contact?product=…&size=…(&trial=1|&industry=…) pre-fills the form
+  const { search } = useLocation();
   useEffect(() => {
-    const on = (e) => {
-      const { product, size } = e.detail || {};
-      const opt = `${product} · ${size}`;
-      setV((s) => ({ ...s, product: productOptions.includes(opt) ? opt : s.product, msg: s.msg || `Interested in ${product} (${size}).` }));
-      const f = form.current;
-      if (f) { f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); }
-    };
-    window.addEventListener('raj:enquire', on);
-    return () => window.removeEventListener('raj:enquire', on);
-  }, []);
+    const q = new URLSearchParams(search);
+    const product = q.get('product'), size = q.get('size'), trial = q.get('trial'), ind = q.get('industry');
+    if (!product && !ind) return;
+    const opt = `${product} · ${size}`;
+    const msg = product ? `${trial ? 'Requesting a trial load of' : 'Interested in'} ${product}${size ? ` (${size})` : ''}.` : `Enquiry for ${ind}.`;
+    setV((s) => ({ ...s, product: productOptions.includes(opt) ? opt : s.product, msg }));
+    const f = form.current;
+    if (f) { f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); }
+  }, [search]);
 
   const set = (k) => (e) => {
     const nv = { ...v, [k]: e.target.value };
@@ -55,7 +58,7 @@ export default function ContactForm() {
     e.preventDefault();
     const es = validate(v);
     setErr(es);
-    setTouched({ name: 1, phone: 1, email: 1, product: 1, qty: 1 });
+    setTouched({ name: 1, phone: 1, email: 1, product: 1, qty: 1, city: 1 });
     if (Object.keys(es).length) {
       const first = form.current.querySelector(`[name="${Object.keys(es)[0]}"]`);
       first && first.focus();
@@ -70,7 +73,7 @@ export default function ContactForm() {
 
   return (
     <>
-      <form className="form" ref={form} onSubmit={submit} noValidate data-reveal>
+      <form className="form" ref={form} onSubmit={submit} noValidate>
         <div className="f-row">
           <label className="f"><span>Name *</span><input {...field('name')} autoComplete="name" placeholder="Your full name" />{showErr('name')}</label>
           <label className="f"><span>Company</span><input {...field('company')} autoComplete="organization" placeholder="Plant / business name" /></label>
@@ -90,9 +93,9 @@ export default function ContactForm() {
           </label>
           <label className="f"><span>Tonnes / month</span><input {...field('qty')} inputMode="decimal" placeholder="e.g. 50" />{showErr('qty')}</label>
         </div>
-        <label className="f"><span>City / district</span><input {...field('city')} autoComplete="address-level2" placeholder="e.g. Patna" /></label>
+        <label className="f"><span>Delivery city *</span><input {...field('city')} autoComplete="address-level2" placeholder="e.g. Patna" />{showErr('city')}</label>
         <label className="f"><span>Message</span><textarea {...field('msg')} rows={4} placeholder="Boiler / kiln type, current fuel, anything else" /></label>
-        <button className="btn btn-ember btn-block" type="submit">Send enquiry <Arrow /></button>
+        <button className="btn btn-amber btn-block" type="submit">Send enquiry <Arrow /></button>
       </form>
       <div className={`toast${toast ? ' on' : ''}`} role="status" aria-live="polite">
         {toast && (
@@ -111,6 +114,3 @@ export default function ContactForm() {
   );
 }
 
-export const Arrow = () => (
-  <svg className="arr" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-);

@@ -6,14 +6,14 @@ import { values, workWith, site } from '../data.js';
 export default function About() {
   return (
     <Page>
-      <PageHero img="stack" alt="" eyebrow="About us" title={<>About <em>RAJ Briquettes</em></>} lede="Turning farm and wood residue into practical fuel for industry." />
+      <PageHero img="stack" alt="" eyebrow="About us" title={<>About <em>HN Greenfuel</em></>} lede="Turning farm and wood residue into practical fuel for industry." />
 
       <section className="sec">
         <div className="wrap split">
           <div>
             <p className="eyebrow" data-fade>Who we are</p>
             <h2 data-split>Practical solid fuel for <em>industrial heating.</em></h2>
-            <p className="lede" data-fade>RAJ Briquettes is a biomass fuel business in {site.region}, focused on briquettes and pellets. We turn agricultural and wood residue into compact solid fuel for industrial heating — an alternative to coal in suitable boilers, kilns and furnaces.</p>
+            <p className="lede" data-fade>HN GREENFUEL ARGO INDUSTRIES PRIVATE LIMITED (HN Greenfuel) is a biomass fuel business in {site.region}, focused on briquettes and pellets. We turn agricultural and wood residue into compact solid fuel for industrial heating — an alternative to coal in suitable boilers, kilns and furnaces.</p>
             <h3 className="h4 mt" data-fade>Why we do this</h3>
             <p className="mute" data-fade>Large amounts of crop and wood residue have little use, and some is burnt in the open. At the same time, industries need dependable heat. Our work connects the two by turning residue into usable fuel.</p>
           </div>

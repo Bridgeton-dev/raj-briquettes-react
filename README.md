@@ -1,6 +1,6 @@
-# RAJ Briquettes — React site
+# HN Greenfuel — React site
 
-Vite + React 18 + React Router 6 site for RAJ Briquettes (biomass briquettes & pellets, Bihar).
+Vite + React 18 + React Router 6 site for HN Greenfuel (HN GREENFUEL ARGO INDUSTRIES PRIVATE LIMITED — biomass briquettes & pellets, Bihar).
 Motion: GSAP 3.13 (ScrollTrigger, CustomEase, SplitText) + Lenis 1.3.15, with `prefers-reduced-motion` support.
 
 ## Pages

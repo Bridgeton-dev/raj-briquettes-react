@@ -7,7 +7,7 @@ export default function Contact() {
   return (
     <Page>
       <PageHero img="truck" alt="" short eyebrow="Contact & enquiries" title={<>Request pricing, specs <em>or a trial load.</em></>}
-        lede={<>Reach RAJ Briquettes by the enquiry form, email or WhatsApp. Selling crop residue or sawdust? Visit our <Link to="/raw-material-suppliers" className="ul">Raw Material Suppliers</Link> page.</>} />
+        lede={<>Reach HN Greenfuel by the enquiry form, email or WhatsApp. Selling crop residue or sawdust? Visit our <Link to="/raw-material-suppliers" className="ul">Raw Material Suppliers</Link> page.</>} />
       <Quote id="form" />
       <section className="sec sec-sand">
         <div className="wrap">

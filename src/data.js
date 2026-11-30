@@ -1,8 +1,9 @@
-// RAJ Briquettes — site content.
-// Structure adapted from a generic biomass-fuel reference layout; all brand, company and contact facts are RAJ Briquettes' own.
+// HN Greenfuel (HN GREENFUEL ARGO INDUSTRIES PRIVATE LIMITED) — site content.
+// Structure adapted from a generic biomass-fuel reference layout; all brand, company and contact facts are the company's own.
 // Contact details are PLACEHOLDERS on purpose. Do not replace them with invented values.
 export const site = {
-  name: 'RAJ Briquettes',
+  name: 'HN Greenfuel',
+  legal: 'HN GREENFUEL ARGO INDUSTRIES PRIVATE LIMITED',
   region: 'Bihar, India',
   phone: '+91 XXXXX XXXXX',
   whatsapp: '91XXXXXXXXXX', // placeholder; not a valid number, so wa.me opens without a recipient
@@ -41,7 +42,7 @@ export const footCompany = ['/', '/about', '/products', '/manufacturing', '/qual
 export const footExplore = ['/industries', '/sustainability', '/gallery', '/faq', '/raw-material-suppliers', '/contact'];
 
 // ---------- images (public/img). label = shown on the photo; credit = index into `credits`.
-// Photos from the earlier RAJ Briquettes site and the process/dispatch visuals are illustrative, not plant photos.
+// Photos from the earlier company site and the process/dispatch visuals are illustrative, not plant photos.
 export const IMG = {
   briquettes: { w: 1600, h: 1067, sm: 800, credit: 0, label: 'Representative photo' },
   husk: { w: 640, h: 480, sm: 640, credit: 1 },
@@ -71,7 +72,7 @@ export const credits = [
   { what: 'Brick kiln', by: 'McKay Savage', lic: 'CC BY 2.0', url: 'https://commons.wikimedia.org/wiki/File:India_-_Sights_%26_Culture_-_Rural_Brick_Making_Kiln_01_(4040778938).jpg' },
   { what: 'Crop-residue burning', by: 'CIAT', lic: 'CC BY-SA 2.0', url: 'https://commons.wikimedia.org/wiki/File:NP_India_burning_8_(6314802183).jpg' },
 ];
-export const imageNote = 'Images marked “Illustrative image” are representative visuals, not photographs of the RAJ Briquettes plant.';
+export const imageNote = 'Images marked “Illustrative image” are representative visuals, not photographs of the HN Greenfuel plant.';
 
 // ---------- core facts
 export const feedstocks = ['Rice husk', 'Sawdust', 'Groundnut shell', 'Mustard stalk', 'Cotton stalk', 'Bagasse'];
@@ -84,10 +85,10 @@ export const heroFacts = [
 ];
 
 export const stats = [
-  { from: 3800, to: 4400, display: '3,800–4,400', unit: 'kcal/kg', label: 'Typical calorific value' },
-  { pre: '<', to: 10, display: '<10', unit: '%', label: 'Moisture across all grades' },
-  { from: 4, to: 8, display: '4–8', unit: '%', label: 'Typical ash, by raw material' },
-  { to: 6, display: '6', unit: 'feedstocks', label: 'Agro & wood residues pressed' },
+  { icon: 'flame', from: 3800, to: 4400, display: '3,800–4,400', unit: 'kcal/kg', label: 'Typical calorific value' },
+  { icon: 'drop', pre: '<', to: 10, display: '<10', unit: '%', label: 'Moisture across all grades' },
+  { icon: 'ash', from: 4, to: 8, display: '4–8', unit: '%', label: 'Typical ash, by raw material' },
+  { icon: 'leaf', to: 6, display: '6', unit: 'feedstocks', label: 'Agro & wood residues pressed' },
 ];
 
 // Comparison table: columns per mode
@@ -122,17 +123,18 @@ export const steps = [
   { n: '05', tag: 'Ready stock', t: 'Pack & deliver', d: 'Cooled, sorted, bagged or loose-loaded, weighed and sent as per the confirmed order.', img: 'truck', alt: 'Truck being loaded with bagged briquettes' },
 ];
 export const stages = [
-  { n: '01', tag: 'Raw biomass', t: 'Collect', d: 'Rice husk, sawdust, groundnut shell, mustard and cotton stalk and bagasse are sourced from mills and farms.', x: 'Each incoming lot is weighed and stored under dry cover to keep weather moisture out before processing.', img: 'raw', alt: 'Raw biomass residues: rice husk, sawdust, groundnut shell, stalks and bagasse' },
-  { n: '02', tag: 'Moisture control', t: 'Dry', d: 'Material is dried to a low, even moisture level.', x: 'Consistent pre-drying keeps density uniform and helps hold finished moisture below 10%.', img: 'dryer', alt: 'Rotary drum dryer drying agricultural residue in an industrial shed' },
-  { n: '03', tag: 'Uniform size', t: 'Crush', d: 'Hammer milling and screening give a consistent particle size.', x: 'Uniform particles feed smoothly into the press die without clogging or crumbling.', img: 'sawdust', alt: 'Milled sawdust ready for pressing' },
-  { n: '04', tag: 'High density', t: 'Press', d: 'Heat and pressure bind the biomass using its natural lignin.', x: 'Briquettes are formed in 60, 70 and 90 mm diameters; pellets are extruded through 6 and 8 mm dies.', img: 'press', alt: 'Briquetting press compressing biomass into a solid cylindrical log' },
-  { n: '05', tag: 'Stable shape', t: 'Cool', d: 'Hot fuel cools and hardens before handling.', x: 'Controlled cooling limits surface cracks and loose fines in handling and transit.', img: 'sizes', alt: 'Cooled cylindrical briquettes in 60, 70 and 90 mm sizes' },
-  { n: '06', tag: 'Ready stock', t: 'Pack', d: 'Fuel is sorted and packed or prepared for loose loading.', x: 'Bagged or loose supply, matched to your unloading setup and covered storage.', img: 'stack', alt: 'Finished hollow briquettes stacked for dispatch' },
-  { n: '07', tag: 'Delivery', t: 'Dispatch', d: 'Loads are weighed and sent as per the confirmed order.', x: 'Truckloads are scheduled around your boiler fuel stock to help avoid shutdowns.', img: 'truck', alt: 'Truck being loaded with bagged and loose briquettes' },
+  { n: '01', icon: 'collect', tag: 'Raw biomass', t: 'Collect', d: 'Rice husk, sawdust, groundnut shell, mustard and cotton stalk and bagasse are sourced from mills and farms.', x: 'Each incoming lot is weighed and stored under dry cover to keep weather moisture out before processing.', img: 'raw', alt: 'Raw biomass residues: rice husk, sawdust, groundnut shell, stalks and bagasse' },
+  { n: '02', icon: 'dry', tag: 'Moisture control', t: 'Dry', d: 'Material is dried to a low, even moisture level.', x: 'Consistent pre-drying keeps density uniform and helps hold finished moisture below 10%.', img: 'dryer', alt: 'Rotary drum dryer drying agricultural residue in an industrial shed' },
+  { n: '03', icon: 'crush', tag: 'Uniform size', t: 'Crush', d: 'Hammer milling and screening give a consistent particle size.', x: 'Uniform particles feed smoothly into the press die without clogging or crumbling.', img: 'sawdust', alt: 'Milled sawdust ready for pressing' },
+  { n: '04', icon: 'press', tag: 'High density', t: 'Press', d: 'Heat and pressure bind the biomass using its natural lignin.', x: 'Briquettes are formed in 60, 70 and 90 mm diameters; pellets are extruded through 6 and 8 mm dies.', img: 'press', alt: 'Briquetting press compressing biomass into a solid cylindrical log' },
+  { n: '05', icon: 'cool', tag: 'Stable shape', t: 'Cool', d: 'Hot fuel cools and hardens before handling.', x: 'Controlled cooling limits surface cracks and loose fines in handling and transit.', img: 'sizes', alt: 'Cooled cylindrical briquettes in 60, 70 and 90 mm sizes' },
+  { n: '06', icon: 'pack', tag: 'Ready stock', t: 'Pack', d: 'Fuel is sorted and packed or prepared for loose loading.', x: 'Bagged or loose supply, matched to your unloading setup and covered storage.', img: 'stack', alt: 'Finished hollow briquettes stacked for dispatch' },
+  { n: '07', icon: 'truck', tag: 'Delivery', t: 'Dispatch', d: 'Loads are weighed and sent as per the confirmed order.', x: 'Truckloads are scheduled around your boiler fuel stock to help avoid shutdowns.', img: 'truck', alt: 'Truck being loaded with bagged and loose briquettes' },
 ];
-export const machine = {
-  pellets: [['Feeding', 'Dried, crushed residue enters the hopper.'], ['Pressing', 'Rollers push it through the ring-die holes.'], ['Pellets', 'Pellets leave the die, cool and are bagged.']],
-  briquettes: [['Feeding', 'Dried, crushed residue enters the hopper.'], ['Pressing', 'A ram forces it through a heated die.'], ['Logs', 'Logs leave the die, cool and are cut to length.']],
+// Press-stage output for the Pellets / Briquettes toggle on /manufacturing
+export const pressOut = {
+  pellets: { t: 'Pellets', img: 'pellets', alt: 'Close-up of dense cylindrical biomass fuel pellets', d: 'Rollers force the material through a ring die, extruding 6 and 8 mm pellets for automatic feeders.' },
+  briquettes: { t: 'Briquettes', img: 'press', alt: 'Briquetting press compressing biomass into a solid cylindrical log', d: 'A ram pushes the material through a heated die, forming 60, 70 and 90 mm hollow logs cut to length.' },
 };
 
 // ---------- products
@@ -185,9 +187,9 @@ export const shareDetails = ['Boiler type and make', 'Capacity (TPH or kcal/hr)'
 
 // ---------- impact
 export const impact = [
-  { to: 1000, display: '1,000', unit: 't / year', label: 'of briquettes for a mid-size boiler (illustrative example)' },
-  { to: 1100, display: '1,100', unit: 't', label: 'of crop & wood residue kept from open burning' },
-  { to: 1500, display: '1,500', unit: 't CO₂', label: 'fossil CO₂ potentially avoided vs. coal' },
+  { icon: 'boiler', to: 1000, display: '1,000', unit: 't / year', label: 'of briquettes for a mid-size boiler (illustrative example)' },
+  { icon: 'field', to: 1100, display: '1,100', unit: 't', label: 'of crop & wood residue kept from open burning' },
+  { icon: 'cloud', to: 1500, display: '1,500', unit: 't CO₂', label: 'fossil CO₂ potentially avoided vs. coal' },
 ];
 export const impactNote = 'Illustrative figures for a hypothetical plant using ~1,000 t of briquettes a year in place of coal. Not measured results; actual impact depends on fuel replaced, raw material and plant efficiency.';
 
@@ -229,9 +231,9 @@ export const faqs = [
   ['How do briquettes compare with Indian thermal coal?', 'Typical thermal coal often carries 25–45% ash and measurable sulphur; briquettes typically carry 4–8% ash and very little sulphur. That means less ash to dispose of, less clinker and less soot — from a renewable, biogenic source.'],
   ['How should briquettes and pellets be stored?', 'Under a dry roof or tarpaulin, off damp ground, so moisture stays below 10%. Bagged fuel stacks neatly in less space and makes far less black dust than loose coal.'],
   ['Do you handle delivery to our plant?', 'Yes. We coordinate truckloads to your plant gate with weighbridge documentation, or you can arrange ex-works pickup with your own transport.'],
-  ['What raw materials go into RAJ Briquettes products?', 'Sawdust, rice husk, groundnut shell, mustard stalk, cotton stalk and sugarcane bagasse from farms and agro-processing mills in the region.'],
+  ['What raw materials go into HN Greenfuel products?', 'Sawdust, rice husk, groundnut shell, mustard stalk, cotton stalk and sugarcane bagasse from farms and agro-processing mills in the region.'],
   ['How does buying briquettes help curb stubble burning?', 'Dependable demand for husks and stalks after harvest lets farmers and mills earn from residue instead of burning it in open fields.'],
-  ['Can farmers or mill owners sell raw biomass to RAJ Briquettes?', 'Yes. Farmers, FPOs, sawmills and rice mills with steady volumes of dry sawdust, husk, stalks or shells can share their details on our Raw Material Suppliers page.'],
+  ['Can farmers or mill owners sell raw biomass to HN Greenfuel?', 'Yes. Farmers, FPOs, sawmills and rice mills with steady volumes of dry sawdust, husk, stalks or shells can share their details on our Raw Material Suppliers page.'],
 ];
 
 // ---------- about
@@ -264,7 +266,7 @@ export const residueTypes = ['Rice husk', 'Sawdust / wood shavings', 'Groundnut 
 
 // ---------- legal
 export const privacy = [
-  ['Introduction', ['This policy explains how RAJ Briquettes handles information received through this website.']],
+  ['Introduction', ['This policy explains how HN GREENFUEL ARGO INDUSTRIES PRIVATE LIMITED (“HN Greenfuel”, “we”) handles information received through this website.']],
   ['Information we collect', ['We collect details you submit directly and basic technical information when you visit:'], ['Name, company or mill name, phone number and email address.', 'Location, product or tonnage requirement and enquiry messages.', 'Basic technical data such as browser and device details.']],
   ['How we use it', ['We use the information to:'], ['Answer enquiries and prepare quotations.', 'Process orders and coordinate dispatch.', 'Improve the website, prevent misuse and meet legal duties.']],
   ['Consent', ['By submitting a form, you agree to be contacted about your enquiry. You may withdraw consent by writing to us.']],
@@ -276,7 +278,7 @@ export const privacy = [
   ['Your choices', ['You may ask to access, correct or delete your information, subject to law.']],
   ['Children', ['This website is intended for business users and not for children.']],
   ['Changes', ['Updates will appear on this page with a new date.']],
-  ['Contact', ['For privacy questions or requests, contact RAJ Briquettes using the details below or the Contact page.']],
+  ['Contact', ['For privacy questions or requests, contact HN Greenfuel using the details below or the Contact page.']],
 ];
 export const terms = [
   ['Acceptance', ['Using this website means you accept these terms.']],
@@ -287,11 +289,11 @@ export const terms = [
   ['Payment', ['Payment follows the agreed written terms.']],
   ['Delivery', ['Dates are estimates unless agreed in writing and may be affected by events beyond reasonable control.']],
   ['Quality claims', ['Inspection and claims follow the written order terms.']],
-  ['Intellectual property', ['Website content belongs to RAJ Briquettes or its licensors and may not be reused without permission. Third-party photos are used under the licences credited in the footer.']],
+  ['Intellectual property', ['Website content belongs to HN GREENFUEL ARGO INDUSTRIES PRIVATE LIMITED or its licensors and may not be reused without permission. Third-party photos are used under the licences credited in the footer.']],
   ['Information you submit', ['You confirm it is accurate and that you may share it.']],
   ['External links', ['We are not responsible for third-party websites.']],
   ['Liability', ['To the extent allowed by law, we are not liable for indirect losses from use of this website.']],
   ['Changes', ['We may update these terms on this page.']],
   ['Governing law', ['Laws of India; competent courts in India have jurisdiction.']],
-  ['Contact', ['For questions about these terms, contact RAJ Briquettes using the details below.']],
+  ['Contact', ['For questions about these terms, contact HN Greenfuel using the details below.']],
 ];

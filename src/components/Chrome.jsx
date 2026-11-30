@@ -44,7 +44,7 @@ export function Header({ path }) {
     <>
       <header className={`hdr${scrolled ? ' scrolled' : ''}${hidden && !open && !more ? ' hide' : ''}`}>
         <div className="hdr-in wrap">
-          <Link to="/" className="logo" aria-label="RAJ Briquettes — home"><Mark /><span><b>RAJ</b> Briquettes</span></Link>
+          <Link to="/" className="logo" aria-label="HN Greenfuel — home"><Mark /><span><b>HN</b> Greenfuel</span></Link>
           <nav className="nav" aria-label="Main">
             {mainNav.map((p) => <NavLink key={p} to={p} end={p === '/'} className="nav-a">{label(p)}</NavLink>)}
             <div className={`more${more ? ' open' : ''}`} ref={moreRef} onMouseEnter={() => { hovered.current = true; setMore(true); }} onMouseLeave={() => { hovered.current = false; setMore(false); }}>
@@ -107,8 +107,9 @@ export function Footer() {
       <div className="wrap">
         <div className="ftr-top">
           <div className="ftr-brand">
-            <Link to="/" className="logo logo-lg"><Mark size={34} /><span><b>RAJ</b> Briquettes</span></Link>
-            <p>RAJ Briquettes makes biomass briquettes and pellets from crop and wood residue for industrial boilers, kilns and furnaces. Based in {site.region}.</p>
+            <Link to="/" className="logo logo-lg"><Mark size={34} /><span><b>HN</b> Greenfuel</span></Link>
+            <p className="ftr-legalname">{site.legal}</p>
+            <p>Makers of biomass briquettes and pellets from crop and wood residue for industrial boilers, kilns and furnaces. Based in {site.region}.</p>
             <div className="ftr-cta">
               <Link to="/contact" className="btn btn-amber">Get a Quote <Arrow /></Link>
               <a className="btn btn-line" href={waLink()} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
@@ -122,7 +123,7 @@ export function Footer() {
             <small>Contact details shown are placeholders.</small>
           </div>
         </div>
-        <div className="ftr-word" ref={word} aria-hidden="true">{'RAJ Briquettes'.split(' ').map((w) => <span key={w}>{w}</span>)}</div>
+        <div className="ftr-word" ref={word} aria-hidden="true">{'HN Greenfuel'.split(' ').map((w) => <span key={w}>{w}</span>)}</div>
         <p className="credits">
           {imageNote} Photos from Wikimedia Commons, adapted (resized, re-encoded):{' '}
           {credits.map((c, i) => (
@@ -130,7 +131,7 @@ export function Footer() {
           ))}
         </p>
         <div className="ftr-bot">
-          <span>© {site.year} RAJ Briquettes. All rights reserved.</span>
+          <span>© {site.year} {site.legal}. All rights reserved.</span>
           <span className="ftr-legal"><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms &amp; Conditions</Link></span>
         </div>
       </div>
@@ -140,7 +141,7 @@ export function Footer() {
 
 export function WaFloat() {
   return (
-    <a className="wa-float" href={waLink()} target="_blank" rel="noopener noreferrer" aria-label="Chat with RAJ Briquettes on WhatsApp">
+    <a className="wa-float" href={waLink()} target="_blank" rel="noopener noreferrer" aria-label="Chat with HN Greenfuel on WhatsApp">
       <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.6 14.6 0 0 0 5.6 5c2.1.9 2.9.9 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.5Z" /></svg>
     </a>
   );
@@ -176,9 +177,10 @@ export function Preloader({ onDone }) {
   }, []);
   if (gone) return null;
   return (
-    <div className="pre" ref={el} role="status" aria-label="Loading RAJ Briquettes">
+    <div className="pre" ref={el} role="status" aria-label="Loading HN Greenfuel">
       <div className="pre-in">
-        <p className="pre-name"><Mark size={30} /> RAJ Briquettes</p>
+        <p className="pre-name"><Mark size={30} /> HN Greenfuel</p>
+        <p className="pre-legal">{site.legal}</p>
         <p className="pre-tag">Clean fuel. <em>Real fire.</em></p>
         <div className="pre-row"><span className="pre-bar"><i /></span><span className="pre-pct">0%</span></div>
       </div>

@@ -19,19 +19,19 @@ import { Privacy, Terms } from './pages/Legal.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 const titles = {
-  '/': 'RAJ Briquettes — Biomass briquettes & pellets, Bihar | Clean fuel. Real fire.',
-  '/about': 'About — RAJ Briquettes',
-  '/products': 'Products — Briquettes & pellets | RAJ Briquettes',
-  '/manufacturing': 'Manufacturing — Seven stages | RAJ Briquettes',
-  '/quality': 'Quality — RAJ Briquettes',
-  '/industries': 'Industries we supply — RAJ Briquettes',
-  '/sustainability': 'Sustainability — RAJ Briquettes',
-  '/gallery': 'Gallery — RAJ Briquettes',
-  '/faq': 'FAQ — RAJ Briquettes',
-  '/raw-material-suppliers': 'Sell raw biomass — RAJ Briquettes',
-  '/contact': 'Contact & quotes — RAJ Briquettes',
-  '/privacy': 'Privacy Policy — RAJ Briquettes',
-  '/terms': 'Terms of Service — RAJ Briquettes',
+  '/': 'HN Greenfuel — Biomass briquettes & pellets, Bihar | Clean fuel. Real fire.',
+  '/about': 'About — HN Greenfuel',
+  '/products': 'Products — Briquettes & pellets | HN Greenfuel',
+  '/manufacturing': 'Manufacturing — Seven stages | HN Greenfuel',
+  '/quality': 'Quality — HN Greenfuel',
+  '/industries': 'Industries we supply — HN Greenfuel',
+  '/sustainability': 'Sustainability — HN Greenfuel',
+  '/gallery': 'Gallery — HN Greenfuel',
+  '/faq': 'FAQ — HN Greenfuel',
+  '/raw-material-suppliers': 'Sell raw biomass — HN Greenfuel',
+  '/contact': 'Contact & quotes — HN Greenfuel',
+  '/privacy': 'Privacy Policy — HN Greenfuel',
+  '/terms': 'Terms of Service — HN Greenfuel',
 };
 
 function scrollToHash(hash, immediate) {
@@ -95,7 +95,7 @@ export default function App() {
   }, [location]);
 
   useEffect(() => {
-    document.title = titles[shown.pathname] || (shown.pathname.startsWith('/products/') ? 'Product specifications — RAJ Briquettes' : 'RAJ Briquettes');
+    document.title = titles[shown.pathname] || (shown.pathname.startsWith('/products/') ? 'Product specifications — HN Greenfuel' : 'HN Greenfuel');
   }, [shown.pathname]);
 
   return (
@@ -125,7 +125,7 @@ export default function App() {
       <Footer />
       <WaFloat />
       <div className="curtain" ref={curtain} aria-hidden="true">
-        <span className="curtain-mark"><Mark /> RAJ Briquettes</span>
+        <span className="curtain-mark"><Mark /> HN Greenfuel</span>
       </div>
     </>
   );

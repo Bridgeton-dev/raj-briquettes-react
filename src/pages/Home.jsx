@@ -12,7 +12,7 @@ export default function Home() {
         <div className="hero-media"><Photo name="briquettes" alt="A heap of pressed biomass briquettes" fill eager reveal={false} sizes="100vw" pos="50% 45%" tag={false} /></div>
         <div className="hero-shade" aria-hidden="true" />
         <div className="wrap hero-in">
-          <p className="eyebrow eyebrow-l" data-fade><span className="dot" /> RAJ Briquettes · Biomass briquettes &amp; pellets · {site.region}</p>
+          <p className="eyebrow eyebrow-l" data-fade><span className="dot" /> HN Greenfuel · Biomass briquettes &amp; pellets · {site.region}</p>
           <h1 data-split>Clean fuel. <em>Real fire.</em></h1>
           <p className="hero-lede" data-fade>Biomass briquettes and pellets made from crop and wood residue for industrial boilers, kilns and furnaces.</p>
           <div className="hero-act" data-fade>

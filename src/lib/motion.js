@@ -9,9 +9,9 @@ gsap.config({ nullTargetWarn: false });
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 export const EASE = {
-  inOut: CustomEase.create('rajInOut', '0.76,0,0.24,1'),
-  out: CustomEase.create('rajOut', '0.25,1,0.5,1'),
-  in: CustomEase.create('rajIn', '0.5,0,0.75,0'),
+  inOut: CustomEase.create('hnInOut', '0.76,0,0.24,1'),
+  out: CustomEase.create('hnOut', '0.25,1,0.5,1'),
+  in: CustomEase.create('hnIn', '0.5,0,0.75,0'),
 };
 export const DUR = { s: 0.4, l: 1.1, stagger: 0.08 };
 export const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -134,6 +134,21 @@ function build(root, q) {
         onUpdate: () => (el.textContent = from !== null ? `${fmt(o.a)}–${fmt(o.b)}` : pre + fmt(o.b)),
         onComplete: () => (el.textContent = final),
       }),
+    });
+  });
+
+  // ---- stat cards: amber accent line draws and the icon pops in as each card arrives
+  q('.scards').forEach((g) => {
+    const lines = g.querySelectorAll('.scard-line');
+    const icons = g.querySelectorAll('.scard-ic');
+    gsap.set(lines, { scaleX: 0 });
+    gsap.set(icons, { scale: 0.6, autoAlpha: 0 });
+    ScrollTrigger.create({
+      trigger: g, start: 'top 90%', once: true,
+      onEnter: () => {
+        gsap.to(lines, { scaleX: 1, duration: 1.1, ease: EASE.out, stagger: 0.12, delay: 0.25 });
+        gsap.to(icons, { scale: 1, autoAlpha: 1, duration: 0.7, ease: 'back.out(2)', stagger: 0.12, delay: 0.15 });
+      },
     });
   });
 

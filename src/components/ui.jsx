@@ -70,16 +70,31 @@ export function Marquee() {
   return <section className="mq" aria-label="Raw materials we press">{row(false)}{row(true)}</section>;
 }
 
+const STAT_ICONS = {
+  flame: <path d="M12 3c1 3.2 4.5 4.8 4.5 9a4.5 4.5 0 0 1-9 0c0-2 1-3.2 2-4 .2 1.6 1 2.6 2 3 0-3 .5-5.6.5-8z" />,
+  drop: <path d="M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z" />,
+  ash: <><path d="M4 18h16" /><path d="M6.5 18c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5" /><path d="M9 8.5c0-1.3 1.3-1.6 1.3-3M13.5 9c0-1.3 1.3-1.6 1.3-3" /></>,
+  leaf: <><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z" /><path d="M5 19l8-8" /></>,
+  boiler: <><rect x="5" y="4" width="14" height="16" rx="2.5" /><path d="M9 16c0-2 1.5-2.6 1.5-4.5 1.6 1 3.5 2.4 3.5 4.5a2.5 2.5 0 0 1-5 0z" /><path d="M8.5 7.5h7" /></>,
+  field: <><path d="M3 19h18" /><path d="M7 19v-7M12 19V8M17 19v-6" /><path d="M7 12c-2 0-3-1.5-3-3 2 0 3 1.5 3 3zM12 8c2 0 3-1.5 3-3-2 0-3 1.5-3 3zM17 13c2 0 3-1.5 3-3-2 0-3 1.5-3 3z" /></>,
+  cloud: <><path d="M7 17a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.5A3.3 3.3 0 0 1 17 17z" /><path d="M5 20.5l14-14" /></>,
+};
+
+/** Stat cards: icon, count-up number, unit, label and an amber accent line, revealed in a stagger. */
 export function Stats({ items = stats, dark }) {
   return (
-    <ul className={`stats stats-${items.length}${dark ? ' on-dark' : ''}`} data-stagger>
+    <ul className={`scards scards-${items.length}${dark ? ' scards-glass' : ''}`} data-stagger>
       {items.map((s) => (
-        <li key={s.label} className="stat">
-          <span className="stat-v">
-            <b className="stat-n" data-count={s.to} data-from={s.from} data-pre={s.pre}>{s.display}</b>
-            <span className="stat-u">{s.unit}</span>
+        <li key={s.label} className="scard">
+          <span className="scard-line" aria-hidden="true" />
+          <span className="scard-ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{STAT_ICONS[s.icon] || STAT_ICONS.leaf}</svg>
           </span>
-          <span className="stat-l">{s.label}</span>
+          <span className="scard-v">
+            <b className="scard-n" data-count={s.to} data-from={s.from} data-pre={s.pre}>{s.display}</b>
+            <span className="scard-u">{s.unit}</span>
+          </span>
+          <span className="scard-l">{s.label}</span>
         </li>
       ))}
     </ul>
@@ -214,7 +229,7 @@ export function ImpactBand({ cta = true }) {
         <h2 data-split>Less smoke over the fields. <em>Less coal in the boiler.</em></h2>
         <p className="lede lede-l" data-fade>Every tonne pressed is crop and wood residue kept from open burning — farm waste turned into industrial fuel and farmer income.</p>
         <Stats items={impact} dark />
-        <p className="note note-l">{impactNote}</p>
+        <p className="note note-l impact-note" data-fade>{impactNote}</p>
         {cta && <Link to="/sustainability" className="btn btn-amber" data-fade>Our sustainability approach <Arrow /></Link>}
       </div>
     </section>

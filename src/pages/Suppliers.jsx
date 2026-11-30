@@ -6,7 +6,7 @@ import { supplierPerks, residueTypes } from '../data.js';
 export default function Suppliers() {
   return (
     <Page>
-      <PageHero img="husk" alt="" pos="50% 50%" eyebrow="For farmers, aggregators & mills" title={<>Sell your crop residue <em>&amp; sawdust to us.</em></>} lede="RAJ Briquettes buys clean, dry rice husk, wood sawdust, groundnut shell, mustard stalk, cotton stalk and bagasse." />
+      <PageHero img="husk" alt="" pos="50% 50%" eyebrow="For farmers, aggregators & mills" title={<>Sell your crop residue <em>&amp; sawdust to us.</em></>} lede="HN Greenfuel buys clean, dry rice husk, wood sawdust, groundnut shell, mustard stalk, cotton stalk and bagasse." />
       <section className="sec">
         <div className="wrap split">
           <Photo name="raw" alt="Dry agricultural residues and sawdust ready for briquetting" ratio="4 / 3" parallax sizes="(min-width: 1024px) 45vw, 100vw" />

@@ -27,7 +27,7 @@ export default function Industries() {
         <div className="wrap">
           <p className="eyebrow" data-fade>How our fuel works for you</p>
           <ol className="flow" data-stagger>
-            {['RAJ fuel', 'Boiler or kiln', 'Steam or heat', 'Your process'].map((s, i) => <li key={s}><span>{String(i + 1).padStart(2, '0')}</span>{s}</li>)}
+            {['Our fuel', 'Boiler or kiln', 'Steam or heat', 'Your process'].map((s, i) => <li key={s}><span>{String(i + 1).padStart(2, '0')}</span>{s}</li>)}
           </ol>
 
           <div className="filters" role="group" aria-label="Filter industries" data-fade>

@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { site, routes, mainNav, moreNav, label, footCompany, footExplore, credits, imageNote, waLink, telLink } from '../data.js';
 import { gsap, EASE, prefersReduced, ScrollTrigger } from '../lib/motion.js';
-import { Arrow, Mark } from './ui.jsx';
+import { Arrow, Mark, Stats } from './ui.jsx';
 
 const lock = (on) => document.documentElement.classList.toggle('lock', on);
 
@@ -147,33 +147,86 @@ export function WaFloat() {
   );
 }
 
+// Preloader cards reuse the Stats component 1:1; the first card's number is the load progress.
+const PRE_CARDS = [
+  { icon: 'flame', to: 100, display: '0', unit: '%', label: 'Loading HN Greenfuel' },
+  { icon: 'drop', pre: '<', to: 10, display: '<0', unit: '%', label: 'Moisture across all grades' },
+  { icon: 'leaf', to: 6, display: '0', unit: 'feedstocks', label: 'Agro & wood residues pressed' },
+];
+const PRE_FINAL = ['100', '<10', '6'];
+
 export function Preloader({ onDone }) {
   const el = useRef(null);
   const [gone, setGone] = useState(false);
-  const tl = useRef(null);
-  useEffect(() => {
+  const skip = useRef(null);
+  useLayoutEffect(() => {
+    const root = el.current;
     const reduced = prefersReduced();
-    const pct = el.current.querySelector('.pre-pct');
-    const bar = el.current.querySelector('.pre-bar i');
+    const cards = [...root.querySelectorAll('.scard')];
+    const nums = cards.map((c) => c.querySelector('.scard-n'));
+    const lines = cards.map((c) => c.querySelector('.scard-line'));
+    const icons = cards.map((c) => c.querySelector('.scard-ic'));
+    const head = root.querySelectorAll('.pre-name, .pre-legal');
     const p = { v: 0 };
-    const draw = () => { pct.textContent = `${Math.round(p.v)}%`; bar.style.transform = `scaleX(${p.v / 100})`; };
+    const sub = { a: 0, b: 0 };
+    const drawP = () => { nums[0].textContent = String(Math.round(p.v)); gsap.set(lines[0], { scaleX: p.v / 100 }); };
+    const drawSub = () => { nums[1].textContent = `<${Math.round(sub.a)}`; nums[2].textContent = String(Math.round(sub.b)); };
+    const intro = [];
     let done = false;
+    const end = () => { if (onDone) onDone(); ScrollTrigger.refresh(); };
+
+    if (reduced) {
+      // static final state, then a quick fade
+      nums.forEach((n, i) => (n.textContent = PRE_FINAL[i]));
+      gsap.set(lines[0], { scaleX: 1 });
+    } else {
+      // same choreography as the stat cards (pageFx), compressed to fit the load window
+      gsap.set(cards, { y: 34, autoAlpha: 0 });
+      gsap.set(head, { y: 14, autoAlpha: 0 });
+      gsap.set(lines.slice(1), { scaleX: 0 });
+      gsap.set(icons, { scale: 0.6, autoAlpha: 0 });
+      drawP();
+      intro.push(
+        gsap.to(head, { y: 0, autoAlpha: 1, duration: 0.6, ease: EASE.out, stagger: 0.06 }),
+        gsap.to(cards, { y: 0, autoAlpha: 1, duration: 0.75, ease: EASE.out, stagger: 0.09, delay: 0.05 }),
+        gsap.to(icons, { scale: 1, autoAlpha: 1, duration: 0.6, ease: 'back.out(2)', stagger: 0.12, delay: 0.15 }),
+        gsap.to(lines.slice(1), { scaleX: 1, duration: 0.9, ease: EASE.out, stagger: 0.12, delay: 0.37 }),
+        gsap.to(sub, { a: 10, b: 6, duration: 1.1, ease: EASE.out, delay: 0.2, onUpdate: drawSub }),
+        gsap.to(p, { v: 88, duration: 1.05, ease: 'power2.out', delay: 0.1, onUpdate: drawP }),
+      );
+    }
+
     const finish = () => {
       if (done) return; done = true;
-      const t = gsap.timeline({ onComplete: () => { setGone(true); } });
-      t.to(p, { v: 100, duration: reduced ? 0 : 0.35, ease: EASE.out, onUpdate: draw })
-        .to(el.current.querySelector('.pre-in'), { autoAlpha: 0, y: -20, duration: reduced ? 0 : 0.35, ease: EASE.in })
-        .to(el.current, { yPercent: -100, duration: reduced ? 0 : 0.8, ease: EASE.inOut })
-        .add(() => { onDone && onDone(); ScrollTrigger.refresh(); }, reduced ? 0 : '-=0.5');
+      if (reduced) {
+        gsap.to(root, { autoAlpha: 0, duration: 0.3, ease: 'none', onComplete: () => { end(); setGone(true); } });
+        return;
+      }
+      intro.forEach((t) => t.kill());
+      nums[1].textContent = PRE_FINAL[1]; nums[2].textContent = PRE_FINAL[2];
+      gsap.set([...cards, ...head, ...icons], { y: 0, autoAlpha: 1, scale: 1 });
+      gsap.set(lines.slice(1), { scaleX: 1 });
+      const t = gsap.timeline({ onComplete: () => setGone(true) });
+      t.to(p, { v: 100, duration: 0.25, ease: EASE.out, onUpdate: drawP })
+        .to(cards, { scale: 0.94, y: -10, autoAlpha: 0, duration: 0.32, ease: EASE.in, stagger: 0.05 }, '+=0.05')
+        .to(head, { y: -10, autoAlpha: 0, duration: 0.28, ease: EASE.in }, '<')
+        .to(root, { yPercent: -100, duration: 0.7, ease: EASE.inOut }, '-=0.1')
+        .add(end, '-=0.5');
     };
-    tl.current = finish;
-    gsap.to(p, { v: 86, duration: reduced ? 0 : 1.3, ease: 'power2.out', onUpdate: draw });
+    skip.current = finish;
+
     const hero = new Promise((r) => {
       const img = document.querySelector('.hero-media img');
       if (!img || (img.complete && img.naturalWidth)) return r();
       img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true });
     });
-    Promise.race([Promise.all([document.fonts ? document.fonts.ready : null, hero, new Promise((r) => setTimeout(r, reduced ? 0 : 1100))]), new Promise((r) => setTimeout(r, 3500))]).then(finish);
+    const fonts = document.fonts ? document.fonts.ready : null;
+    // ready = fonts + hero image + a short minimum; never wait past the cap
+    Promise.race([
+      Promise.all([fonts, hero, new Promise((r) => setTimeout(r, reduced ? 150 : 900))]),
+      new Promise((r) => setTimeout(r, reduced ? 700 : 1250)),
+    ]).then(finish);
+    return () => { intro.forEach((t) => t.kill()); };
   }, []);
   if (gone) return null;
   return (
@@ -181,10 +234,9 @@ export function Preloader({ onDone }) {
       <div className="pre-in">
         <p className="pre-name"><Mark size={30} /> HN Greenfuel</p>
         <p className="pre-legal">{site.legal}</p>
-        <p className="pre-tag">Clean fuel. <em>Real fire.</em></p>
-        <div className="pre-row"><span className="pre-bar"><i /></span><span className="pre-pct">0%</span></div>
+        <div className="pre-cards" aria-hidden="true"><Stats items={PRE_CARDS} dark /></div>
       </div>
-      <button type="button" className="pre-skip" onClick={() => tl.current && tl.current()}>Skip</button>
+      <button type="button" className="pre-skip" onClick={() => skip.current && skip.current()}>Skip</button>
     </div>
   );
 }

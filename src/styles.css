@@ -174,14 +174,13 @@ html.lock .hdr { transform: none; background: transparent; color: var(--on-dark)
 
 /* ---------- preloader & curtain */
 .pre { position: fixed; inset: 0; z-index: 100; background: var(--deep); color: var(--on-dark); display: flex; align-items: center; justify-content: center; }
-.pre-in { width: min(420px, 82vw); }
+.pre-in { width: min(940px, 100%); padding: 0 var(--pad) 72px; }
 .pre-name { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
 .pre-legal { margin: 8px 0 0; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; line-height: 1.5; text-transform: uppercase; color: var(--on-dark-mute); overflow-wrap: anywhere; }
-.pre-tag { font-size: clamp(34px, 9vw, 54px); letter-spacing: -0.03em; margin: 18px 0 28px; line-height: 1.05; }
-.pre-row { display: flex; align-items: center; gap: 16px; }
-.pre-bar { flex: 1; height: 3px; background: var(--line-d); border-radius: 3px; overflow: hidden; }
-.pre-bar i { display: block; height: 100%; background: var(--amber); transform: scaleX(0); transform-origin: left; }
-.pre-pct { font-variant-numeric: tabular-nums; font-size: 14px; color: var(--on-dark-mute); width: 42px; text-align: right; }
+.pre-cards { margin-top: 24px; }
+.pre-cards .scard { will-change: transform, opacity; }
+.pre-cards .scard:first-child .scard-line { transform: scaleX(0); }
+@media (min-width: 900px) { .pre-in { padding-bottom: 0; } .pre-cards { margin-top: 32px; } }
 .pre-skip { position: absolute; right: var(--pad); bottom: max(24px, env(safe-area-inset-bottom)); min-height: 44px; min-width: 72px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--line-d); background: transparent; color: var(--on-dark); cursor: pointer; }
 .pre-skip:hover { border-color: var(--on-dark); }
 .curtain { position: fixed; inset: 0; z-index: 90; background: var(--forest); color: var(--on-dark); display: none; align-items: center; justify-content: center; pointer-events: none; }

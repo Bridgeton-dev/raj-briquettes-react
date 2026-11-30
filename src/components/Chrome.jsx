@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { site, routes, mainNav, moreNav, label, footCompany, footExplore, credits, imageNote, waLink, telLink } from '../data.js';
-import { gsap, EASE, prefersReduced, ScrollTrigger } from '../lib/motion.js';
-import { Arrow, Mark, Stats } from './ui.jsx';
+import { gsap, EASE, prefersReduced, ScrollTrigger, SplitText, holdScroll } from '../lib/motion.js';
+import { Arrow, Mark } from './ui.jsx';
 
 const lock = (on) => document.documentElement.classList.toggle('lock', on);
 
@@ -16,20 +16,33 @@ export function Header({ path }) {
   const burger = useRef(null);
 
   useEffect(() => { setOpen(false); setMore(false); }, [path]);
-  useEffect(() => { lock(open); if (!open && burger.current && document.activeElement && document.activeElement.closest('.menu')) burger.current.focus(); }, [open]);
+  useEffect(() => {
+    lock(open);
+    holdScroll('menu', open);
+    if (open) setHidden(false);
+    if (!open && burger.current && document.activeElement && document.activeElement.closest('.menu')) burger.current.focus();
+  }, [open]);
 
+  // glass + shrink after the hero edge; hide on scroll down, show on scroll up (with a small dead-zone so it never flickers)
   useEffect(() => {
     let last = window.scrollY;
-    const on = () => {
-      const y = window.scrollY;
-      setScrolled(y > 30);
-      setHidden(y > last && y > 320);
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const y = Math.max(0, window.scrollY);
+      setScrolled(y > 40);
+      const d = y - last;
+      if (y < 120) { setHidden(false); last = y; return; }
+      if (Math.abs(d) < 8) return;
+      setHidden(d > 0);
       last = y;
     };
-    on();
+    const on = () => { if (!raf) raf = requestAnimationFrame(read); };
+    read();
     window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
+    return () => { window.removeEventListener('scroll', on); cancelAnimationFrame(raf); };
   }, []);
+  useEffect(() => { setHidden(false); }, [path]);
 
   useEffect(() => {
     const out = (e) => { if (moreRef.current && !moreRef.current.contains(e.target)) setMore(false); };
@@ -42,23 +55,27 @@ export function Header({ path }) {
   const moreActive = moreNav.includes(path);
   return (
     <>
-      <header className={`hdr${scrolled ? ' scrolled' : ''}${hidden && !open && !more ? ' hide' : ''}`}>
+      <header className={`hdr${scrolled ? ' scrolled' : ''}${hidden && !open && !more ? ' hide' : ''}${open ? ' menu-open' : ''}`}>
         <div className="hdr-in wrap">
           <Link to="/" className="logo" aria-label="HN Greenfuel — home"><Mark /><span><b>HN</b> Greenfuel</span></Link>
           <nav className="nav" aria-label="Main">
-            {mainNav.map((p) => <NavLink key={p} to={p} end={p === '/'} className="nav-a">{label(p)}</NavLink>)}
+            {mainNav.map((p) => <NavLink key={p} to={p} end={p === '/'} className="nav-a"><span className="nav-t"><span data-t={label(p)}>{label(p)}</span></span></NavLink>)}
             <div className={`more${more ? ' open' : ''}`} ref={moreRef} onMouseEnter={() => { hovered.current = true; setMore(true); }} onMouseLeave={() => { hovered.current = false; setMore(false); }}>
               <button type="button" className={`nav-a more-btn${moreActive ? ' active' : ''}`} aria-expanded={more} aria-haspopup="true" onClick={() => { const h = hovered.current; hovered.current = false; setMore((m) => (h ? true : !m)); }}>
-                More <span className="chev" aria-hidden="true">▾</span>
+                <span className="nav-t"><span data-t="More">More</span></span> <span className="chev" aria-hidden="true">▾</span>
               </button>
               <div className="more-pop" role="menu">
                 {moreNav.map((p) => <NavLink key={p} to={p} role="menuitem" className="more-a" onClick={() => setMore(false)}>{label(p)}<Arrow /></NavLink>)}
               </div>
             </div>
           </nav>
-          <Link to="/contact" className="btn btn-amber btn-sm hdr-cta">Get a Quote</Link>
+          <Link to="/contact" className="btn btn-amber btn-sm hdr-cta">
+            <span>Get a Quote</span>
+            <span className="hdr-cta-ar" aria-hidden="true"><Arrow /><Arrow /></span>
+          </Link>
           <button ref={burger} type="button" className={`burger${open ? ' x' : ''}`} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="menu" onClick={() => setOpen((o) => !o)}>
-            <i /><i />
+            <span className="burger-t" aria-hidden="true"><span>Menu</span><span>Close</span></span>
+            <span className="burger-ic" aria-hidden="true"><i /><i /><i /></span>
           </button>
         </div>
       </header>
@@ -67,26 +84,32 @@ export function Header({ path }) {
   );
 }
 
-function MobileMenu({ open, path, close }) {
+function MobileMenu({ open, close }) {
+  const t = open ? 0 : -1;
   return (
-    <div id="menu" className={`menu${open ? ' open' : ''}`} aria-hidden={!open} inert={open ? undefined : ''}>
+    <div id="menu" className={`menu${open ? ' open' : ''}`} aria-hidden={!open} inert={open ? undefined : ''} data-lenis-prevent>
       <div className="menu-in wrap">
         <ol className="menu-list">
           {routes.map(([p, l], i) => (
             <li key={p} style={{ '--i': i }}>
-              <NavLink to={p} end={p === '/'} onClick={close} tabIndex={open ? 0 : -1}>
-                <span className="menu-n">{String(i + 1).padStart(2, '0')}</span><span className="menu-l">{l}</span>
+              <NavLink to={p} end={p === '/'} onClick={close} tabIndex={t}>
+                <span className="menu-n">{String(i + 1).padStart(2, '0')}</span>
+                <span className="menu-mask"><span className="menu-l">{l}</span></span>
+                <span className="menu-go" aria-hidden="true"><Arrow /></span>
               </NavLink>
             </li>
           ))}
         </ol>
         <div className="menu-foot" style={{ '--i': routes.length }}>
-          <Link to="/contact" className="btn btn-amber btn-block" onClick={close} tabIndex={open ? 0 : -1}>Get a Quote <Arrow /></Link>
+          <Link to="/contact" className="btn btn-amber btn-block" onClick={close} tabIndex={t}>Get a Quote <Arrow /></Link>
           <div className="menu-2">
-            <a className="btn btn-line" href={telLink()} onClick={close} tabIndex={open ? 0 : -1}>Call</a>
-            <a className="btn btn-line" href={waLink()} target="_blank" rel="noopener noreferrer" tabIndex={open ? 0 : -1}>WhatsApp</a>
+            <a className="btn btn-line" href={telLink()} onClick={close} tabIndex={t}>Call us</a>
+            <a className="btn btn-wa" href={waLink()} target="_blank" rel="noopener noreferrer" tabIndex={t}>WhatsApp ↗</a>
           </div>
-          <p className="menu-note">Contact details shown are placeholders.</p>
+          <div className="menu-legal">
+            <span className="menu-legal-n">{site.legal}</span>
+            <span>{site.region} · Contact details shown are placeholders.</span>
+          </div>
         </div>
       </div>
     </div>
@@ -147,13 +170,37 @@ export function WaFloat() {
   );
 }
 
-// Preloader cards reuse the Stats component 1:1; the first card's number is the load progress.
-const PRE_CARDS = [
-  { icon: 'flame', to: 100, display: '0', unit: '%', label: 'Loading HN Greenfuel' },
-  { icon: 'drop', pre: '<', to: 10, display: '<0', unit: '%', label: 'Moisture across all grades' },
-  { icon: 'leaf', to: 6, display: '0', unit: 'feedstocks', label: 'Agro & wood residues pressed' },
-];
-const PRE_FINAL = ['100', '<10', '6'];
+// Brand preloader: the bars mark draws in, the wordmark rises letter by letter, a thin amber line counts 0→100,
+// then the panel wipes up (clip-path) into the hero. The first painted frame already shows the tile, track and counter,
+// and the content stays visible while the wipe passes over it — there is never an empty green frame.
+export function PreMarkup({ boot }) {
+  return (
+    <>
+      <div className="pre-edge" />
+      <div className="pre-panel">
+        <div className="pre-stage">
+          <div className="pre-center">
+            <svg className="pre-mark" viewBox="0 0 64 64" width="72" height="72" aria-hidden="true">
+              <rect className="pm-fill" x="2" y="2" width="60" height="60" rx="16" />
+              <rect className="pm-tile" x="2" y="2" width="60" height="60" rx="16" pathLength="1" />
+              {[[18, 46, 24], [26, 46, 18], [34, 46, 30], [42, 46, 36], [50, 46, 41]].map(([x, y1, y2], i) => (
+                <path key={i} className="pm-bar" d={`M${x} ${y1}V${y2}`} pathLength="1" />
+              ))}
+              <circle className="pm-dot" cx="47" cy="21" r="5" />
+            </svg>
+            <p className="pre-word" style={boot ? { visibility: 'hidden' } : undefined}><b>HN</b> Greenfuel</p>
+            <p className="pre-legal" style={boot ? { visibility: 'hidden' } : undefined}>{site.legal}</p>
+            <div className="pre-prog">
+              <span className="pre-bar"><i /></span>
+              <span className="pre-count"><span className="pre-num">00</span>%</span>
+            </div>
+          </div>
+          <span className="pre-skip-slot" />
+        </div>
+      </div>
+    </>
+  );
+}
 
 export function Preloader({ onDone }) {
   const el = useRef(null);
@@ -161,57 +208,77 @@ export function Preloader({ onDone }) {
   const skip = useRef(null);
   useLayoutEffect(() => {
     const root = el.current;
+    // the static boot frame (index.html) has been drawing the mark with CSS; read how far it got, then take over
+    const boot = document.getElementById('boot');
+    let bootElapsed = 0;
+    if (boot) {
+      const a = boot.querySelector('.pm-tile');
+      const anim = a && a.getAnimations ? a.getAnimations()[0] : null;
+      if (anim && typeof anim.currentTime === 'number') bootElapsed = anim.currentTime / 1000;
+      boot.remove();
+    }
     const reduced = prefersReduced();
-    const cards = [...root.querySelectorAll('.scard')];
-    const nums = cards.map((c) => c.querySelector('.scard-n'));
-    const lines = cards.map((c) => c.querySelector('.scard-line'));
-    const icons = cards.map((c) => c.querySelector('.scard-ic'));
-    const head = root.querySelectorAll('.pre-name, .pre-legal');
+    const q = (s) => root.querySelector(s);
+    const panel = q('.pre-panel'), edge = q('.pre-edge'), center = q('.pre-center');
+    const tile = q('.pm-tile'), bars = root.querySelectorAll('.pm-bar'), dot = q('.pm-dot');
+    const word = q('.pre-word'), legal = q('.pre-legal'), line = q('.pre-bar i'), num = q('.pre-num'), skipBtn = q('.pre-skip');
     const p = { v: 0 };
-    const sub = { a: 0, b: 0 };
-    const drawP = () => { nums[0].textContent = String(Math.round(p.v)); gsap.set(lines[0], { scaleX: p.v / 100 }); };
-    const drawSub = () => { nums[1].textContent = `<${Math.round(sub.a)}`; nums[2].textContent = String(Math.round(sub.b)); };
-    const intro = [];
+    const draw = () => { num.textContent = String(Math.round(p.v)).padStart(2, '0'); line.style.transform = `scaleX(${p.v / 100})`; };
     let done = false;
-    const end = () => { if (onDone) onDone(); ScrollTrigger.refresh(); };
+    let split = null;
+    let markTl = null;
+    let textTl = null;
+    let released = false;
+    const release = () => { if (released) return; released = true; if (onDone) onDone(); };
 
     if (reduced) {
-      // static final state, then a quick fade
-      nums.forEach((n, i) => (n.textContent = PRE_FINAL[i]));
-      gsap.set(lines[0], { scaleX: 1 });
+      p.v = 100; draw();
     } else {
-      // same choreography as the stat cards (pageFx), compressed to fit the load window
-      gsap.set(cards, { y: 34, autoAlpha: 0 });
-      gsap.set(head, { y: 14, autoAlpha: 0 });
-      gsap.set(lines.slice(1), { scaleX: 0 });
-      gsap.set(icons, { scale: 0.6, autoAlpha: 0 });
-      drawP();
-      intro.push(
-        gsap.to(head, { y: 0, autoAlpha: 1, duration: 0.6, ease: EASE.out, stagger: 0.06 }),
-        gsap.to(cards, { y: 0, autoAlpha: 1, duration: 0.75, ease: EASE.out, stagger: 0.09, delay: 0.05 }),
-        gsap.to(icons, { scale: 1, autoAlpha: 1, duration: 0.6, ease: 'back.out(2)', stagger: 0.12, delay: 0.15 }),
-        gsap.to(lines.slice(1), { scaleX: 1, duration: 0.9, ease: EASE.out, stagger: 0.12, delay: 0.37 }),
-        gsap.to(sub, { a: 10, b: 6, duration: 1.1, ease: EASE.out, delay: 0.2, onUpdate: drawSub }),
-        gsap.to(p, { v: 88, duration: 1.05, ease: 'power2.out', delay: 0.1, onUpdate: drawP }),
-      );
+      split = SplitText.create(word, { type: 'chars', mask: 'chars' });
+      gsap.set(tile, { strokeDashoffset: 1 });
+      gsap.set(bars, { strokeDashoffset: 1 });
+      gsap.set(dot, { scale: 0, transformOrigin: '50% 50%' });
+      gsap.set(split.chars, { yPercent: 110 });
+      gsap.set(legal, { autoAlpha: 0, y: 8 });
+      gsap.set(skipBtn, { autoAlpha: 0 });
+      draw();
+      // the mark + progress continue exactly where the static boot frame's CSS animation already is
+      markTl = gsap.timeline()
+        .to(tile, { strokeDashoffset: 0, duration: 0.7, ease: 'power2.inOut' }, 0)
+        .to(bars, { strokeDashoffset: 0, duration: 0.45, ease: 'power2.out', stagger: 0.07 }, 0.12)
+        .to(dot, { scale: 1, duration: 0.5, ease: 'back.out(2.4)' }, 0.5)
+        .to(p, { v: 92, duration: 1.15, ease: 'power2.out', onUpdate: draw }, 0);
+      if (bootElapsed > 0) markTl.time(Math.min(bootElapsed, 1.1));
+      textTl = gsap.timeline({ delay: bootElapsed > 0.3 ? 0 : 0.18 - Math.min(0.18, bootElapsed) })
+        .to(split.chars, { yPercent: 0, duration: 0.65, ease: EASE.out, stagger: 0.028 }, 0)
+        .to(legal, { autoAlpha: 1, y: 0, duration: 0.5, ease: EASE.out }, 0.32)
+        .to(skipBtn, { autoAlpha: 1, duration: 0.4 }, 0.2);
     }
 
     const finish = () => {
       if (done) return; done = true;
       if (reduced) {
-        gsap.to(root, { autoAlpha: 0, duration: 0.3, ease: 'none', onComplete: () => { end(); setGone(true); } });
+        release();
+        gsap.to(root, { autoAlpha: 0, duration: 0.3, ease: 'none', onComplete: () => setGone(true) });
         return;
       }
-      intro.forEach((t) => t.kill());
-      nums[1].textContent = PRE_FINAL[1]; nums[2].textContent = PRE_FINAL[2];
-      gsap.set([...cards, ...head, ...icons], { y: 0, autoAlpha: 1, scale: 1 });
-      gsap.set(lines.slice(1), { scaleX: 1 });
-      const t = gsap.timeline({ onComplete: () => setGone(true) });
-      t.to(p, { v: 100, duration: 0.25, ease: EASE.out, onUpdate: drawP })
-        .to(cards, { scale: 0.94, y: -10, autoAlpha: 0, duration: 0.32, ease: EASE.in, stagger: 0.05 }, '+=0.05')
-        .to(head, { y: -10, autoAlpha: 0, duration: 0.28, ease: EASE.in }, '<')
-        .to(root, { yPercent: -100, duration: 0.7, ease: EASE.inOut }, '-=0.1')
-        .add(end, '-=0.5');
+      // snap the intro to its final pose (content is never faded out before the wipe)
+      markTl.progress(1).kill(); textTl.progress(1).kill();
+      const vh = window.innerHeight;
+      const w = { v: 0 };
+      // one value drives the clip-path wipe and the thin amber edge riding on it
+      const wipe = () => {
+        panel.style.clipPath = `inset(0% 0% ${w.v}% 0%)`;
+        edge.style.transform = `translateY(${-w.v}%)`;
+      };
+      gsap.timeline({ onComplete: () => { setGone(true); requestAnimationFrame(() => ScrollTrigger.refresh()); } })
+        .to(p, { v: 100, duration: 0.2, ease: 'power1.out', onUpdate: draw })
+        .to(skipBtn, { autoAlpha: 0, duration: 0.2 }, '<')
+        .addLabel('wipe', '+=0.04')
+        .set(edge, { autoAlpha: 1 }, 'wipe')
+        .to(w, { v: 100, duration: 0.75, ease: EASE.inOut, onUpdate: wipe }, 'wipe')
+        .to(center, { y: -vh * 0.18, duration: 0.75, ease: EASE.inOut }, 'wipe')
+        .add(release, 'wipe+=0.22');
     };
     skip.current = finish;
 
@@ -221,21 +288,17 @@ export function Preloader({ onDone }) {
       img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true });
     });
     const fonts = document.fonts ? document.fonts.ready : null;
-    // ready = fonts + hero image + a short minimum; never wait past the cap
+    // ready = fonts + hero image + a short minimum (lets the mark finish drawing); never wait past the cap
     Promise.race([
       Promise.all([fonts, hero, new Promise((r) => setTimeout(r, reduced ? 150 : 900))]),
-      new Promise((r) => setTimeout(r, reduced ? 700 : 1250)),
+      new Promise((r) => setTimeout(r, reduced ? 600 : 1200)),
     ]).then(finish);
-    return () => { intro.forEach((t) => t.kill()); };
+    return () => { if (markTl) markTl.kill(); if (textTl) textTl.kill(); if (split) split.revert(); };
   }, []);
   if (gone) return null;
   return (
     <div className="pre" ref={el} role="status" aria-label="Loading HN Greenfuel">
-      <div className="pre-in">
-        <p className="pre-name"><Mark size={30} /> HN Greenfuel</p>
-        <p className="pre-legal">{site.legal}</p>
-        <div className="pre-cards" aria-hidden="true"><Stats items={PRE_CARDS} dark /></div>
-      </div>
+      <PreMarkup />
       <button type="button" className="pre-skip" onClick={() => skip.current && skip.current()}>Skip</button>
     </div>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
-import { gsap, EASE, prefersReduced, startLenis, scrollToTarget, closeGate, releaseGate, ScrollTrigger } from './lib/motion.js';
+import { gsap, EASE, prefersReduced, startLenis, scrollToTarget, closeGate, releaseGate, ScrollTrigger, holdScroll, getLenis } from './lib/motion.js';
 import { Header, Footer, WaFloat, Preloader } from './components/Chrome.jsx';
 import { Mark } from './components/ui.jsx';
 import Home from './pages/Home.jsx';
@@ -50,7 +50,7 @@ export default function App() {
   const first = useRef(true);
 
   // first load: the preloader holds the gate
-  useLayoutEffect(() => { closeGate(); }, []);
+  useLayoutEffect(() => { closeGate(); holdScroll('preloader', true); }, []);
   useEffect(() => {
     startLenis();
     // plain in-page # links scroll smoothly
@@ -75,13 +75,15 @@ export default function App() {
     const swap = () => {
       setShown(location);
       requestAnimationFrame(() => {
-        scrollToTarget(0, true);
+        const l = getLenis();
+        if (l) l.scrollTo(0, { immediate: true, force: true });
         window.scrollTo(0, 0);
         requestAnimationFrame(() => { ScrollTrigger.refresh(); setTimeout(() => scrollToHash(location.hash, true), 60); });
       });
     };
     if (prefersReduced()) { swap(); releaseGate(); return; }
     closeGate();
+    holdScroll('route', true);
     const c = curtain.current;
     busy.current = true;
     gsap.timeline({ onComplete: () => (busy.current = false) })
@@ -89,7 +91,7 @@ export default function App() {
       .to(c, { yPercent: 0, duration: 0.55, ease: EASE.inOut })
       .add(swap)
       .to(c, { yPercent: -100, duration: 0.7, ease: EASE.inOut, delay: 0.12 })
-      .add(releaseGate, '-=0.45')
+      .add(() => { holdScroll('route', false); releaseGate(); }, '-=0.45')
       .set(c, { display: 'none' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location]);
@@ -101,7 +103,7 @@ export default function App() {
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
-      <Preloader onDone={() => { releaseGate(); setTimeout(() => scrollToHash(window.location.hash), 500); }} />
+      <Preloader onDone={() => { holdScroll('preloader', false); releaseGate(); setTimeout(() => scrollToHash(window.location.hash), 500); }} />
       <Header path={shown.pathname} />
       <main id="main" key={shown.pathname}>
         <Routes location={shown}>

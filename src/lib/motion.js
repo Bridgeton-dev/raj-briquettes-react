@@ -18,18 +18,33 @@ export const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: 
 const fmt = (n) => Math.round(n).toLocaleString('en-IN');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// ---------- Lenis (one instance for the whole app)
+// ---------- Lenis (one instance for the whole app, driven by gsap.ticker — no second rAF loop)
 let lenis = null;
+const holds = new Set();
+function applyHolds() { if (!lenis) return; holds.size ? lenis.stop() : lenis.start(); }
+/** hold/release smooth scroll by reason ('preloader' | 'route' | 'menu' | 'lightbox'); scroll runs only when nothing holds it */
+export function holdScroll(reason, on) {
+  on ? holds.add(reason) : holds.delete(reason);
+  applyHolds();
+}
 export function startLenis() {
   if (lenis || prefersReduced()) return lenis;
-  lenis = new Lenis({ duration: 1.1, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true, touchMultiplier: 1.6, autoRaf: false });
+  lenis = new Lenis({
+    lerp: 0.095,            // gentle, frame-rate independent inertia on wheel/trackpad
+    smoothWheel: true,
+    syncTouch: false,       // phones keep native touch scrolling + momentum
+    wheelMultiplier: 1,
+    autoRaf: false,
+  });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
   window.__lenis = lenis;
-  // stop smooth scroll while the menu or lightbox is open
-  const html = document.documentElement;
-  new MutationObserver(() => (html.classList.contains('lock') ? lenis.stop() : lenis.start())).observe(html, { attributes: true, attributeFilter: ['class'] });
+  applyHolds();
+  // fonts and late images change layout: refresh trigger positions once they settle
+  const refresh = () => ScrollTrigger.refresh();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+  if (document.readyState === 'complete') setTimeout(refresh, 0); else window.addEventListener('load', refresh, { once: true });
   return lenis;
 }
 export const getLenis = () => lenis;

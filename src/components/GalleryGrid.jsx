@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Photo from './Photo.jsx';
 import { gallery, galleryCats, IMG, credits } from '../data.js';
-import { ScrollTrigger, gsap, prefersReduced } from '../lib/motion.js';
+import { ScrollTrigger, gsap, prefersReduced, holdScroll } from '../lib/motion.js';
 
 export default function GalleryGrid({ limit, filters = true }) {
   const [cat, setCat] = useState('All');
@@ -58,7 +58,7 @@ function Lightbox({ items, index, setIndex }) {
 
   useEffect(() => {
     const prev = document.activeElement;
-    document.documentElement.classList.add('lock');
+    document.documentElement.classList.add('lock'); holdScroll('lightbox', true);
     closeBtn.current && closeBtn.current.focus();
     const key = (e) => {
       if (e.key === 'Escape') close();
@@ -72,7 +72,7 @@ function Lightbox({ items, index, setIndex }) {
       }
     };
     document.addEventListener('keydown', key);
-    return () => { document.removeEventListener('keydown', key); document.documentElement.classList.remove('lock'); prev && prev.focus && prev.focus(); };
+    return () => { document.removeEventListener('keydown', key); document.documentElement.classList.remove('lock'); holdScroll('lightbox', false); prev && prev.focus && prev.focus(); };
   }, [close, go]);
 
   const c = m.credit !== undefined ? credits[m.credit] : null;

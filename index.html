@@ -21,6 +21,9 @@
     </script>
   </head>
   <body>
+    <!-- static first frame of the preloader (same classes as the React one) so the very first paint is branded, never blank -->
+    <div id="boot" class="pre pre-boot" aria-hidden="true"><div class="pre-edge"></div><div class="pre-panel"><div class="pre-stage"><div class="pre-center"><svg class="pre-mark" viewBox="0 0 64 64" width="72" height="72"><rect class="pm-fill" x="2" y="2" width="60" height="60" rx="16"/><rect class="pm-tile" x="2" y="2" width="60" height="60" rx="16" pathLength="1"/><path class="pm-bar" d="M18 46V24" pathLength="1"/><path class="pm-bar" d="M26 46V18" pathLength="1"/><path class="pm-bar" d="M34 46V30" pathLength="1"/><path class="pm-bar" d="M42 46V36" pathLength="1"/><path class="pm-bar" d="M50 46V41" pathLength="1"/><circle class="pm-dot" cx="47" cy="21" r="5"/></svg><p class="pre-word" style="visibility:hidden"><b>HN</b> Greenfuel</p><p class="pre-legal" style="visibility:hidden">HN GREENFUEL ARGO INDUSTRIES PRIVATE LIMITED</p><div class="pre-prog"><span class="pre-bar"><i></i></span><span class="pre-count"><span class="pre-num"></span>%</span></div></div></div></div></div>
+    <script>setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove();},8000);</script>
     <div id="root"></div>
     <noscript><p style="padding:2rem;color:#14382a;font-family:sans-serif">HN GREENFUEL ARGO INDUSTRIES PRIVATE LIMITED — biomass briquettes &amp; pellets from Bihar, India. Please enable JavaScript to view this site.</p></noscript>
     <script type="module" src="/src/main.jsx"></script>

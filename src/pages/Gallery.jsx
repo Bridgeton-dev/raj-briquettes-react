@@ -5,7 +5,7 @@ import { imageNote } from '../data.js';
 export default function Gallery() {
   return (
     <Page>
-      <PageHero img="pellets" alt="" eyebrow="Gallery" title={<>Briquettes, machinery <em>&amp; feedstocks.</em></>} lede="Tap any photo to open the full-screen viewer. Illustrative visuals are clearly labelled and are not presented as plant photography." />
+      <PageHero img="pellets" alt="Close-up of dense cylindrical biomass fuel pellets" eyebrow="Gallery" title={<>Briquettes, machinery <em>&amp; raw materials.</em></>} lede="Tap any photo to open it full screen. Illustrative images are clearly labelled; photos of our own plant will be added: [PLACEHOLDER: real plant and product photos]." />
       <section className="sec">
         <div className="wrap">
           <GalleryGrid />

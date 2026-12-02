@@ -804,3 +804,23 @@ html.rm .flow li::after { animation: none; }
 }
 
 @media (min-width: 768px) { .ftr { padding-bottom: 32px; } }
+
+/* ---------- v5 header a11y: focus rings readable on every header state (theme colours only) */
+.hdr.scrolled:not(.menu-open) :focus-visible, .more-pop :focus-visible { outline-color: var(--forest); }
+.nav-a:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+.menu :focus-visible { outline-color: var(--amber); outline-offset: 2px; }
+main:focus { outline: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- quality check cards: restored (these rules were dropped by accident in v3, leaving /quality unstyled) */
+.checks { display: grid; gap: 16px; }
+@media (min-width: 768px) { .checks { grid-template-columns: 1fr 1fr; gap: 20px; } }
+.check { padding: 26px; border-radius: var(--r); background: var(--paper); box-shadow: 0 0 0 1px var(--line); display: flex; flex-direction: column; gap: 10px; }
+.check-n { font-size: 13px; color: var(--leaf); font-weight: 700; }
+.check-v { font-size: clamp(24px, 3vw, 34px); font-weight: 600; letter-spacing: -0.03em; color: var(--forest); }
+.check h3 { font-size: 20px; color: var(--forest); }
+.check p { color: var(--mute); font-size: 15px; }
+.check-why { padding-top: 10px; border-top: 1px solid var(--line); }
+.check-why b { color: var(--forest); }
+.qnote { display: grid; gap: 20px; margin-top: 32px; padding: 20px; border-radius: var(--r); background: var(--sand); align-items: center; }
+@media (min-width: 900px) { .qnote { grid-template-columns: 0.8fr 1.2fr; gap: 32px; padding: 24px; } }

@@ -133,7 +133,7 @@ function Frame({ list, active, kindKey, className = '' }) {
             src={m && m.sm < m.w ? `/img/${s.img}-sm.webp` : `/img/${s.img}.webp`}
             srcSet={m && m.sm < m.w ? `/img/${s.img}-sm.webp ${m.sm}w, /img/${s.img}.webp ${m.w}w` : undefined}
             sizes="(min-width: 1024px) 40vw, 100vw"
-            alt={i === active ? s.alt : ''}
+            alt={s.alt}
             aria-hidden={i === active ? undefined : 'true'}
             width={m ? m.w : 1600}
             height={m ? m.h : 900}

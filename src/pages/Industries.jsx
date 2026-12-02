@@ -19,7 +19,7 @@ export default function Industries() {
   };
   return (
     <Page>
-      <PageHero img="flame" alt="" eyebrow="Industries we supply" title={<>Fuel for industries that <em>run on heat.</em></>} lede="We supply biomass briquettes and pellets for suitable boilers, furnaces and kilns. You run the process; we help you plan the fuel.">
+      <PageHero img="flame" alt="Biomass briquettes burning inside a boiler furnace" eyebrow="Industries we supply" title={<>Fuel for industries that <em>run on heat.</em></>} lede="Boilers, brick kilns, foundries, food processing, textile and dairy plants. Biomass can replace or reduce coal wherever a suitable boiler, kiln or furnace makes heat or steam.">
         <div className="hero-act" data-fade><Link to="/contact" className="btn btn-amber">Get a Quote <Arrow /></Link><a href="#share" className="btn btn-glass">Check boiler fit</a></div>
       </PageHero>
 
@@ -36,7 +36,7 @@ export default function Industries() {
           <ul className="icards">
             {list.map((it) => (
               <li key={it.id} id={it.id} className="icard">
-                <Photo name={it.img} alt={it.t} ratio="16 / 10" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
+                <Photo name={it.img} alt={`Biomass fuel for ${it.t.toLowerCase()}: ${it.s.toLowerCase()}`} ratio="16 / 10" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
                 <div className="icard-b">
                   <h2 className="h4">{it.t}</h2>
                   <p className="mute">{it.d}</p>

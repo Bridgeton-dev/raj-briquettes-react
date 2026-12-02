@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { site, productOptions, waLink } from '../data.js';
+import { site, ph, productOptions, waLink } from '../data.js';
 import { Arrow } from './ui.jsx';
 
 const empty = { name: '', company: '', phone: '', email: '', city: '', product: '', qty: '', msg: '' };
@@ -34,7 +34,7 @@ export default function ContactForm() {
     const q = new URLSearchParams(search);
     const product = q.get('product'), size = q.get('size'), trial = q.get('trial'), ind = q.get('industry');
     if (!product && !ind) return;
-    const opt = `${product} · ${size}`;
+    const opt = productOptions.includes(product) ? product : `${product} · ${size}`;
     const msg = product ? `${trial ? 'Requesting a trial load of' : 'Interested in'} ${product}${size ? ` (${size})` : ''}.` : `Enquiry for ${ind}.`;
     setV((s) => ({ ...s, product: productOptions.includes(opt) ? opt : s.product, msg }));
     const f = form.current;
@@ -86,7 +86,7 @@ export default function ContactForm() {
           <label className="f">
             <span>Product *</span>
             <select {...field('product')}>
-              <option value="">Select grade &amp; size</option>
+              <option value="">Select a product</option>
               {productOptions.map((o) => <option key={o} value={o}>{o}</option>)}
             </select>
             {showErr('product')}
@@ -103,7 +103,7 @@ export default function ContactForm() {
             <span className="toast-ic" aria-hidden="true">✓</span>
             <div>
               <b>Thanks, {toast.name} — enquiry ready.</b>
-              <p>{site.formConnected ? "We'll call you back within one working day." : 'Online form not connected yet — tap to send it to us on WhatsApp.'}</p>
+              <p>{site.formConnected ? `We'll get back to you within ${ph.response}.` : 'Online form not connected yet — tap to send it to us on WhatsApp.'}</p>
               {!site.formConnected && <a href={waLink(toast.text)} target="_blank" rel="noopener noreferrer">Send on WhatsApp →</a>}
             </div>
             <button type="button" className="toast-x" aria-label="Dismiss" onClick={() => setToast(null)}>×</button>

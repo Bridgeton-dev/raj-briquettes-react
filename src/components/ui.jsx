@@ -110,7 +110,7 @@ export function Compare() {
         <div>
           <p className="eyebrow">Fuel comparison</p>
           <h3 className="h3">Biomass fuels vs. fossil coal</h3>
-          <p className="mute">See how briquettes and pellets compare with typical Indian thermal coal.</p>
+          <p className="mute">A general comparison of briquettes and pellets with typical Indian thermal coal.</p>
         </div>
         <div className="seg" role="tablist" aria-label="Choose fuel">
           {[['briquettes', 'Briquettes'], ['pellets', 'Pellets']].map(([k, l]) => (
@@ -128,7 +128,7 @@ export function Compare() {
           </tbody>
         </table>
       </div>
-      <div className="bars" data-fade>
+      {compareBars.length > 0 && <div className="bars" data-fade>
         <p className="bars-t">Quick visual: ash &amp; calorific value</p>
         <p className="bars-key"><span className="k k-coal">Indian thermal coal</span><span className="k k-bio">Biomass briquettes / pellets</span></p>
         {compareBars.map((b) => (
@@ -142,7 +142,7 @@ export function Compare() {
             ))}
           </div>
         ))}
-      </div>
+      </div>}
       <ul className="why3" data-stagger>
         {compareWhy.map(([t, d]) => <li key={t}><h4>{t}</h4><p>{d}</p></li>)}
       </ul>
@@ -189,11 +189,11 @@ export function ProductCards({ list = products, h = 'h3' }) {
           <div className="pcard-b">
             <H className="pcard-t"><Link to={`/products/${p.slug}`}>{p.name}</Link></H>
             <p className="mute">{p.d}</p>
-            <dl className="pcard-spec"><div><dt>Calorific value</dt><dd>{p.cv}</dd></div><div><dt>Ash</dt><dd>{p.ash}</dd></div></dl>
+            <dl className="pcard-spec"><div><dt>Raw material</dt><dd>{p.feed}</dd></div><div><dt>Best for</dt><dd>{p.best}</dd></div></dl>
             <p className="chips">{p.sizes.map((s) => <span key={s}>{s}</span>)}</p>
             <div className="pcard-act">
-              <Link to={`/products/${p.slug}`} className="link">Specifications <Arrow /></Link>
-              <Link to={`/contact?product=${encodeURIComponent(p.name)}&size=${encodeURIComponent(p.sizes[0])}`} className="btn btn-sm btn-forest">Enquire</Link>
+              <Link to={`/products/${p.slug}`} className="link">Details &amp; specs <Arrow /></Link>
+              <Link to={`/contact?product=${encodeURIComponent(p.name)}`} className="btn btn-sm btn-forest">Enquire</Link>
             </div>
           </div>
         </li>
@@ -222,12 +222,12 @@ export function IndustryList() {
 export function ImpactBand({ cta = true }) {
   return (
     <section className="impact">
-      <div className="impact-media"><Photo name="field" alt="" fill reveal={false} sizes="100vw" tag="Illustrative image" parallax /></div>
+      <div className="impact-media"><Photo name="field" alt="Green paddy fields at sunrise" fill reveal={false} sizes="100vw" tag="Illustrative image" parallax /></div>
       <div className="impact-shade" aria-hidden="true" />
       <div className="wrap impact-in">
         <p className="eyebrow eyebrow-l" data-fade>Sustainability</p>
         <h2 data-split>Less smoke over the fields. <em>Less coal in the boiler.</em></h2>
-        <p className="lede lede-l" data-fade>Every tonne pressed is crop and wood residue kept from open burning — farm waste turned into industrial fuel and farmer income.</p>
+        <p className="lede lede-l" data-fade>Briquettes give crop and wood residue a use as industrial fuel, instead of being left to rot or burnt in the open, and give farmers and mills an income from it.</p>
         <Stats items={impact} dark />
         <p className="note note-l impact-note" data-fade>{impactNote}</p>
         {cta && <Link to="/sustainability" className="btn btn-amber" data-fade>Our sustainability approach <Arrow /></Link>}
@@ -240,9 +240,9 @@ export function Pricing() {
   return (
     <div className="pricing">
       <div>
-        <p className="eyebrow" data-fade>Pricing</p>
-        <h2 data-split>Price on <em>request.</em></h2>
-        <p className="lede" data-fade>Bulk and tonnage based, quoted in INR (₹) per tonne. Your rate depends on grade, size, monthly volume, packing (bags or loose) and delivery distance — contracts get the best rates.</p>
+        <p className="eyebrow" data-fade>Pricing &amp; trust</p>
+        <h2 data-split>Price on request. <em>Trial first.</em></h2>
+        <p className="lede" data-fade>Prices are quoted per tonne in INR (₹), based on grade, size, monthly volume, packing (bags or loose) and delivery distance. Start with a trial load, check it on your own boiler, then decide.</p>
         <Link to="/contact" className="btn btn-amber" data-fade>Request a quote <Arrow /></Link>
       </div>
       <ul className="price-list" data-stagger>

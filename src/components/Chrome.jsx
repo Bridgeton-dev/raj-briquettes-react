@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { site, routes, mainNav, moreNav, label, footCompany, footExplore, credits, imageNote, waLink, telLink } from '../data.js';
+import { site, ph, routes, mainNav, moreNav, label, footCompany, footExplore, credits, imageNote, waLink, telLink } from '../data.js';
 import { gsap, EASE, prefersReduced, ScrollTrigger, SplitText, holdScroll } from '../lib/motion.js';
 import { Arrow, Mark } from './ui.jsx';
 
@@ -14,6 +14,7 @@ export function Header({ path }) {
   const moreRef = useRef(null);
   const hovered = useRef(false);
   const burger = useRef(null);
+  const moreBtn = useRef(null);
 
   useEffect(() => { setOpen(false); setMore(false); }, [path]);
   useEffect(() => {
@@ -21,6 +22,19 @@ export function Header({ path }) {
     holdScroll('menu', open);
     if (open) setHidden(false);
     if (!open && burger.current && document.activeElement && document.activeElement.closest('.menu')) burger.current.focus();
+    if (!open) return undefined;
+    // keyboard: move focus into the menu once it is visible, and keep Tab inside burger + menu while open
+    const focusables = () => [burger.current, ...document.querySelectorAll('#menu a[href], #menu button')].filter(Boolean);
+    const t = setTimeout(() => { const f = document.querySelector('#menu .menu-list a'); if (f && document.activeElement === burger.current) f.focus({ preventScroll: true }); }, 120);
+    const trap = (e) => {
+      if (e.key !== 'Tab') return;
+      const els = focusables();
+      const i = els.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); els[els.length - 1].focus(); }
+      else if (!e.shiftKey && (i === els.length - 1 || i === -1)) { e.preventDefault(); els[0].focus(); }
+    };
+    document.addEventListener('keydown', trap);
+    return () => { clearTimeout(t); document.removeEventListener('keydown', trap); };
   }, [open]);
 
   // glass + shrink after the hero edge; hide on scroll down, show on scroll up (with a small dead-zone so it never flickers)
@@ -46,7 +60,12 @@ export function Header({ path }) {
 
   useEffect(() => {
     const out = (e) => { if (moreRef.current && !moreRef.current.contains(e.target)) setMore(false); };
-    const key = (e) => { if (e.key === 'Escape') { setMore(false); setOpen(false); } };
+    const key = (e) => {
+      if (e.key !== 'Escape') return;
+      // Esc closes the dropdown / menu and hands focus back to the button that opened it
+      if (moreRef.current && moreRef.current.contains(document.activeElement) && moreBtn.current) moreBtn.current.focus();
+      setMore(false); setOpen(false);
+    };
     document.addEventListener('pointerdown', out);
     document.addEventListener('keydown', key);
     return () => { document.removeEventListener('pointerdown', out); document.removeEventListener('keydown', key); };
@@ -55,21 +74,21 @@ export function Header({ path }) {
   const moreActive = moreNav.includes(path);
   return (
     <>
-      <header className={`hdr${scrolled ? ' scrolled' : ''}${hidden && !open && !more ? ' hide' : ''}${open ? ' menu-open' : ''}`}>
+      <header className={`hdr${scrolled ? ' scrolled' : ''}${hidden && !open && !more ? ' hide' : ''}${open ? ' menu-open' : ''}`} onFocus={() => setHidden(false)}>
         <div className="hdr-in wrap">
           <Link to="/" className="logo" aria-label="HN Greenfuel — home"><Mark /><span><b>HN</b> Greenfuel</span></Link>
           <nav className="nav" aria-label="Main">
             {mainNav.map((p) => <NavLink key={p} to={p} end={p === '/'} className="nav-a"><span className="nav-t"><span data-t={label(p)}>{label(p)}</span></span></NavLink>)}
-            <div className={`more${more ? ' open' : ''}`} ref={moreRef} onMouseEnter={() => { hovered.current = true; setMore(true); }} onMouseLeave={() => { hovered.current = false; setMore(false); }}>
-              <button type="button" className={`nav-a more-btn${moreActive ? ' active' : ''}`} aria-expanded={more} aria-haspopup="true" onClick={() => { const h = hovered.current; hovered.current = false; setMore((m) => (h ? true : !m)); }}>
+            <div className={`more${more ? ' open' : ''}`} ref={moreRef} onMouseEnter={() => { hovered.current = true; setMore(true); }} onMouseLeave={() => { hovered.current = false; setMore(false); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setMore(false); }}>
+              <button ref={moreBtn} type="button" className={`nav-a more-btn${moreActive ? ' active' : ''}`} aria-expanded={more} aria-controls="more-pop" aria-label={moreActive ? `More pages (current: ${label(path)})` : 'More pages'} onClick={() => { const h = hovered.current; hovered.current = false; setMore((m) => (h ? true : !m)); }}>
                 <span className="nav-t"><span data-t="More">More</span></span> <span className="chev" aria-hidden="true">▾</span>
               </button>
-              <div className="more-pop" role="menu">
-                {moreNav.map((p) => <NavLink key={p} to={p} role="menuitem" className="more-a" onClick={() => setMore(false)}>{label(p)}<Arrow /></NavLink>)}
+              <div className="more-pop" id="more-pop">
+                {moreNav.map((p) => <NavLink key={p} to={p} className="more-a" onClick={() => setMore(false)}>{label(p)}<Arrow /></NavLink>)}
               </div>
             </div>
           </nav>
-          <Link to="/contact" className="btn btn-amber btn-sm hdr-cta">
+          <Link to="/contact" className="btn btn-amber btn-sm hdr-cta" aria-label="Get a quote — go to the contact page">
             <span>Get a Quote</span>
             <span className="hdr-cta-ar" aria-hidden="true"><Arrow /><Arrow /></span>
           </Link>
@@ -87,8 +106,8 @@ export function Header({ path }) {
 function MobileMenu({ open, close }) {
   const t = open ? 0 : -1;
   return (
-    <div id="menu" className={`menu${open ? ' open' : ''}`} aria-hidden={!open} inert={open ? undefined : ''} data-lenis-prevent>
-      <div className="menu-in wrap">
+    <div id="menu" className={`menu${open ? ' open' : ''}`} role="dialog" aria-modal={open ? 'true' : undefined} aria-label="Site menu" aria-hidden={!open} inert={open ? undefined : ''} data-lenis-prevent>
+      <nav className="menu-in wrap" aria-label="Mobile">
         <ol className="menu-list">
           {routes.map(([p, l], i) => (
             <li key={p} style={{ '--i': i }}>
@@ -103,15 +122,15 @@ function MobileMenu({ open, close }) {
         <div className="menu-foot" style={{ '--i': routes.length }}>
           <Link to="/contact" className="btn btn-amber btn-block" onClick={close} tabIndex={t}>Get a Quote <Arrow /></Link>
           <div className="menu-2">
-            <a className="btn btn-line" href={telLink()} onClick={close} tabIndex={t}>Call us</a>
+            <a className="btn btn-line" href={telLink()} onClick={close} tabIndex={t} aria-label={`Call us: ${ph.phone}`}>Call us</a>
             <a className="btn btn-wa" href={waLink()} target="_blank" rel="noopener noreferrer" tabIndex={t}>WhatsApp ↗</a>
           </div>
           <div className="menu-legal">
             <span className="menu-legal-n">{site.legal}</span>
-            <span>{site.region} · Contact details shown are placeholders.</span>
+            <span>{site.region} · Phone: {ph.phone}</span>
           </div>
         </div>
-      </div>
+      </nav>
     </div>
   );
 }

@@ -17,22 +17,45 @@ import Suppliers from './pages/Suppliers.jsx';
 import Contact from './pages/Contact.jsx';
 import { Privacy, Terms } from './pages/Legal.jsx';
 import NotFound from './pages/NotFound.jsx';
+import { products } from './data.js';
 
+// per-route <title> and meta description (set on route change below; no extra dependency)
 const titles = {
   '/': 'HN Greenfuel — Biomass briquettes & pellets, Bihar | Clean fuel. Real fire.',
-  '/about': 'About — HN Greenfuel',
-  '/products': 'Products — Briquettes & pellets | HN Greenfuel',
-  '/manufacturing': 'Manufacturing — Seven stages | HN Greenfuel',
-  '/quality': 'Quality — HN Greenfuel',
-  '/industries': 'Industries we supply — HN Greenfuel',
-  '/sustainability': 'Sustainability — HN Greenfuel',
-  '/gallery': 'Gallery — HN Greenfuel',
-  '/faq': 'FAQ — HN Greenfuel',
-  '/raw-material-suppliers': 'Sell raw biomass — HN Greenfuel',
-  '/contact': 'Contact & quotes — HN Greenfuel',
-  '/privacy': 'Privacy Policy — HN Greenfuel',
-  '/terms': 'Terms of Service — HN Greenfuel',
+  '/about': 'About HN Greenfuel — Biomass fuel maker in Bihar',
+  '/products': 'Biomass briquettes & pellets — Products | HN Greenfuel',
+  '/manufacturing': 'How briquettes are made — 7-stage process | HN Greenfuel',
+  '/quality': 'Quality checks — moisture, ash & density | HN Greenfuel',
+  '/industries': 'Industries — boilers, kilns, foundries & more | HN Greenfuel',
+  '/sustainability': 'Biomass vs coal — sustainability | HN Greenfuel',
+  '/gallery': 'Gallery — briquettes, machinery & raw materials | HN Greenfuel',
+  '/faq': 'FAQ — biomass briquettes & pellets | HN Greenfuel',
+  '/raw-material-suppliers': 'Sell crop residue & sawdust — Suppliers | HN Greenfuel',
+  '/contact': 'Contact & get a quote | HN Greenfuel',
+  '/privacy': 'Privacy Policy | HN Greenfuel',
+  '/terms': 'Terms of Service | HN Greenfuel',
 };
+const descs = {
+  '/': 'HN Greenfuel makes biomass briquettes and pellets (white coal) in Bihar from rice husk, sawdust, groundnut shell, mustard and cotton stalk and bagasse: a renewable alternative to coal for boilers, kilns and furnaces.',
+  '/about': 'About HN GREENFUEL ARGO INDUSTRIES PRIVATE LIMITED: our mission, values, why we are based in Bihar, and how we turn crop and wood residue into biomass fuel.',
+  '/products': 'Sawdust, rice husk and agro-mix briquettes and biomass pellets: uses, raw materials, packing and supply options. Request specifications or a trial load.',
+  '/manufacturing': 'Sourcing, drying, crushing, densification, cooling, packing and dispatch: how HN Greenfuel makes biomass briquettes and pellets.',
+  '/quality': 'How HN Greenfuel checks moisture, ash, calorific value and density on biomass briquettes and pellets, and how to book a trial load.',
+  '/industries': 'Biomass briquettes and pellets for industrial boilers, brick kilns, foundries, food processing, textile, dairy, rice mills, hotels and hospitals.',
+  '/sustainability': 'Why biomass instead of coal: environmental, cost and handling benefits, a simple biomass vs coal comparison, and how residue buying reduces open burning.',
+  '/gallery': 'Photos of biomass briquettes, pellets, raw materials, machinery and dispatch. Illustrative images are clearly labelled.',
+  '/faq': 'Answers on boiler compatibility, sizes, pricing, minimum order, trial loads, storage and delivery of biomass briquettes and pellets.',
+  '/raw-material-suppliers': 'Farmers, aggregators, rice mills and sawmills: sell rice husk, sawdust, groundnut shell, stalks and bagasse to HN Greenfuel.',
+  '/contact': 'Get a quote for biomass briquettes or pellets, ask for specifications or book a trial load with HN Greenfuel, Bihar.',
+  '/privacy': 'How HN Greenfuel handles information submitted through this website.',
+  '/terms': 'Terms of use for the HN Greenfuel website, enquiries and quotations.',
+};
+function seo(path) {
+  const p = path.startsWith('/products/') ? products.find((x) => `/products/${x.slug}` === path) : null;
+  if (p) return [`${p.name} — uses, raw material & specs | HN Greenfuel`, `${p.name} from HN Greenfuel, Bihar. ${p.d} Best for ${p.best.toLowerCase()}. Request a quote or trial load.`];
+  if (titles[path]) return [titles[path], descs[path]];
+  return ['Page not found | HN Greenfuel', 'This page could not be found. Browse HN Greenfuel biomass briquettes and pellets or request a quote.'];
+}
 
 function scrollToHash(hash, immediate) {
   if (!hash) return false;
@@ -57,7 +80,11 @@ export default function App() {
     const click = (e) => {
       const a = e.target.closest && e.target.closest('a[href^="#"]');
       if (!a || a.getAttribute('href').length < 2) return;
-      if (scrollToHash(a.getAttribute('href'))) e.preventDefault();
+      if (scrollToHash(a.getAttribute('href'))) {
+        e.preventDefault();
+        // skip link: move keyboard focus to the main content as well
+        if (a.classList.contains('skip')) { const m = document.getElementById('main'); if (m) m.focus({ preventScroll: true }); }
+      }
     };
     document.addEventListener('click', click);
     return () => document.removeEventListener('click', click);
@@ -97,7 +124,11 @@ export default function App() {
   }, [location]);
 
   useEffect(() => {
-    document.title = titles[shown.pathname] || (shown.pathname.startsWith('/products/') ? 'Product specifications — HN Greenfuel' : 'HN Greenfuel');
+    const [t, d] = seo(shown.pathname);
+    document.title = t;
+    let m = document.querySelector('meta[name="description"]');
+    if (!m) { m = document.createElement('meta'); m.setAttribute('name', 'description'); document.head.appendChild(m); }
+    m.setAttribute('content', d);
   }, [shown.pathname]);
 
   return (
@@ -105,7 +136,7 @@ export default function App() {
       <a className="skip" href="#main">Skip to content</a>
       <Preloader onDone={() => { holdScroll('preloader', false); releaseGate(); setTimeout(() => scrollToHash(window.location.hash), 500); }} />
       <Header path={shown.pathname} />
-      <main id="main" key={shown.pathname}>
+      <main id="main" tabIndex={-1} key={shown.pathname}>
         <Routes location={shown}>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />

@@ -4,16 +4,16 @@ import { Page, PageHero, Head, Stats, Compare, Arrow } from '../components/ui.js
 import { impact, impactNote } from '../data.js';
 
 const loop = [
-  ['Added farmer & mill income', 'Rice husk, sawdust, shells and stalks earn a payment instead of a disposal cost.'],
-  ['Cleaner soil & local air', 'Keeping fire off farmland protects soil life and avoids seasonal smoke.'],
-  ['Biogenic carbon fuel', 'Replacing mined coal lowers fossil emissions and cuts boiler ash many times over.'],
-  ['No synthetic chemicals', 'Only heat and pressure bind the lignin already in plant fibre.'],
+  ['Income for farmers & mills', 'Rice husk, sawdust, shells and stalks earn a payment instead of being a disposal problem.'],
+  ['Less open burning', 'Residue that is sold is not burnt in the field, which means less seasonal smoke.'],
+  ['Biogenic carbon fuel', 'Replacing mined coal with plant-based fuel reduces fossil carbon emissions and usually means less ash to handle.'],
+  ['No chemical binders', 'Pressure and heat bind the lignin already in the plant fibre.'],
 ];
 
 export default function Sustainability() {
   return (
     <Page>
-      <PageHero img="field" alt="" eyebrow="Sustainability" title={<>Clearer skies over farms. <em>Cleaner fuel inside plants.</em></>} lede="Turning crop stalks, paddy husk and wood shavings into dense biofuel tackles two problems together: open-field smoke and reliance on fossil coal." />
+      <PageHero img="field" alt="Green paddy fields at sunrise" eyebrow="Sustainability" title={<>Less smoke over farms. <em>Less coal in boilers.</em></>} lede="Turning crop stalks, rice husk and wood shavings into dense fuel helps with two problems at once: open burning of residue and dependence on fossil coal." />
 
       <section className="sec">
         <div className="wrap split">
@@ -21,7 +21,7 @@ export default function Sustainability() {
             <p className="eyebrow" data-fade>Stopping stubble burning</p>
             <h2 data-split>Giving harvest residue <em>a buyer.</em></h2>
             <p className="lede" data-fade>Farmers often burn paddy straw and mustard or cotton stalks because clearing fields before the next sowing window is costly and nobody collects the residue.</p>
-            <p className="mute mt" data-fade>Reliable industrial demand for dry residue gives growers and aggregators a reason to bale and transport stalks instead of setting fields alight.</p>
+            <p className="mute mt" data-fade>Regular industrial demand for dry residue gives growers and aggregators a reason to collect and sell stalks instead of burning them.</p>
           </div>
           <div className="duo">
             <Photo name="burning" alt="Smoke rising from crop-residue burning in a field, a farmer watching" ratio="4 / 5" parallax sizes="(min-width: 1024px) 25vw, 50vw" tag="Photo: CIAT, CC BY-SA 2.0" />
@@ -42,7 +42,7 @@ export default function Sustainability() {
 
       <section className="sec">
         <div className="wrap">
-          <Head eyebrow="Illustrative impact" title={<>What one mid-size <em>boiler switch looks like.</em></>} />
+          <Head eyebrow="Our impact" title={<>Measured from <em>our own records.</em></>} />
           <Stats items={impact} />
           <p className="note">{impactNote}</p>
         </div>

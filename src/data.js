@@ -15,6 +15,18 @@ export const site = {
   year: 2026,
 };
 
+// Page-content contact placeholders in the [PLACEHOLDER: …] format. The footer and the tel/WhatsApp link logic still use site.*.
+export const ph = {
+  phone: '[PLACEHOLDER: phone number]',
+  email: '[PLACEHOLDER: email address]',
+  address: '[PLACEHOLDER: plant / office address, Bihar]',
+  gst: '[PLACEHOLDER: GSTIN]',
+  cin: '[PLACEHOLDER: CIN]',
+  hours: '[PLACEHOLDER: business hours]',
+  response: '[PLACEHOLDER: response time, e.g. 1 working day]',
+  map: '[PLACEHOLDER: Google Maps link]',
+};
+
 export const waLink = (text = `Hello ${site.name}, I'd like to enquire about biomass briquettes & pellets.`) => {
   const n = /^\d{10,15}$/.test(site.whatsapp) ? site.whatsapp : '';
   return `https://wa.me/${n}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
@@ -75,192 +87,195 @@ export const credits = [
 export const imageNote = 'Images marked “Illustrative image” are representative visuals, not photographs of the HN Greenfuel plant.';
 
 // ---------- core facts
+// RULE: no invented figures. Any spec, capacity, certification or contact detail that HN Greenfuel has not supplied yet
+// is written as [PLACEHOLDER: …] and listed in docs/CONTENT_UPDATE.md. Replace them with real, verified values only.
 export const feedstocks = ['Rice husk', 'Sawdust', 'Groundnut shell', 'Mustard stalk', 'Cotton stalk', 'Bagasse'];
 
 export const heroFacts = [
-  ['3,800–4,400', 'kcal/kg calorific value'],
-  ['Below 10%', 'Moisture, all grades'],
-  ['60 / 70 / 90 mm', 'Briquette logs'],
-  ['6 / 8 mm', 'Biomass pellets'],
+  ['Briquettes & pellets', 'Biomass “white coal”'],
+  ['6 raw materials', 'Crop and wood residue'],
+  ['Bihar, India', 'Close to agro-residue'],
+  ['Trial loads', 'Test before regular supply'],
 ];
 
+// Home "why biomass": four benefits (numbered cards; no count-up, no invented figures)
 export const stats = [
-  { icon: 'flame', from: 3800, to: 4400, display: '3,800–4,400', unit: 'kcal/kg', label: 'Typical calorific value' },
-  { icon: 'drop', pre: '<', to: 10, display: '<10', unit: '%', label: 'Moisture across all grades' },
-  { icon: 'ash', from: 4, to: 8, display: '4–8', unit: '%', label: 'Typical ash, by raw material' },
-  { icon: 'leaf', to: 6, display: '6', unit: 'feedstocks', label: 'Agro & wood residues pressed' },
+  { icon: 'flame', display: '01', unit: 'Cleaner than coal', label: 'Biomass is generally lower in sulphur than coal and usually leaves less ash than Indian thermal coal.' },
+  { icon: 'leaf', display: '02', unit: 'Renewable', label: 'Made from crop and wood residue that is produced again every season, not mined.' },
+  { icon: 'boiler', display: '03', unit: 'Cost-effective', label: 'Local raw material and direct supply help keep fuel cost predictable. Compare cost per unit of heat on a trial load.' },
+  { icon: 'field', display: '04', unit: 'Consistent supply', label: 'Supply planned around your monthly requirement, so your boiler or kiln is not left short of fuel.' },
 ];
 
-// Comparison table: columns per mode
+// Comparison table: columns per mode — general, verifiable points only. Lab values are placeholders.
 export const compareRows = [
-  ['Calorific value (kcal/kg)', '3,800–4,400', '3,900–4,400', '3,500–5,000'],
-  ['Ash content', '4–8%', '4–8%', '25–45%'],
-  ['Moisture', 'Below 10%', 'Below 10%', 'Varies by grade and weather'],
-  ['Sulphur', 'Very low', 'Very low', 'About 0.5%'],
   ['Source', 'Crop and wood residue', 'Crop and wood residue', 'Mined fossil fuel'],
-  ['Renewable', 'Yes', 'Yes', 'No'],
-  ['Carbon type', 'Biogenic', 'Biogenic', 'Fossil'],
-  ['Ash handling', 'Less ash', 'Less ash', 'More ash'],
-  ['Best suited for', 'Boilers and kilns', 'Automatic feeders and burners', 'Coal-fired systems'],
+  ['Renewable', 'Yes, residue is produced every season', 'Yes, residue is produced every season', 'No'],
+  ['Carbon type', 'Biogenic (from plants)', 'Biogenic (from plants)', 'Fossil'],
+  ['Sulphur', 'Generally low', 'Generally low', 'Present; varies by grade'],
+  ['Ash', 'Usually lower than Indian coal; varies by raw material', 'Usually lower than Indian coal; varies by raw material', 'Indian thermal coal is typically high-ash'],
+  ['Calorific value', '[PLACEHOLDER: typical kcal/kg from lab test]', '[PLACEHOLDER: typical kcal/kg from lab test]', 'Varies widely by grade'],
+  ['Size and handling', 'Uniform logs; bagged or loose', 'Small, free-flowing; suits auto feeders', 'Irregular lumps and fines'],
+  ['Best suited for', 'Boilers, kilns and furnaces', 'Automatic feeders and burners', 'Coal-fired systems'],
 ];
-export const compareBars = [
-  { k: 'Ash content', coal: ['25–45%', 25, 45], bio: ['4–8%', 4, 8], max: 50 },
-  { k: 'Calorific value', coal: ['3,500–5,000 kcal/kg', 3500, 5000], bio: ['3,800–4,400 kcal/kg', 3800, 4400], max: 5000 },
-];
+// Number bars stay hidden until real lab data is available (fill both and the bars render again).
+export const compareBars = [];
 export const compareWhy = [
-  ['Less ash', '4–8% typical ash vs. 25–45% in coal, cutting grate cleaning and disposal.'],
-  ['Renewable source', 'Biogenic fuel pressed without chemical binders or fossil mining.'],
-  ['Local crop residue', 'Made from agricultural and mill residues kept out of open field fires.'],
+  ['Environment', 'Renewable, plant-based fuel that is generally low in sulphur, and gives crop residue a use other than open burning.'],
+  ['Cost', 'Made from local residue, so the price is not tied to coal mines or imports. Compare your cost per unit of heat on a trial load.'],
+  ['Handling', 'Uniform logs or pellets, bagged or loose, usually with less ash to clear than Indian thermal coal. Rice husk grades carry more ash than sawdust grades.'],
 ];
-export const compareNote = 'Indicative values. Actual results depend on raw material, coal grade, batch and boiler. Ask us for test data on your lot.';
+export const compareNote = 'General comparison. Actual results depend on raw material, coal grade, batch and boiler. Ask us for test data on your lot.';
 
-// Home: 5 steps; Manufacturing: 7 stages
+// Home: 5 steps; Manufacturing: 7 stages (sourcing → drying → crushing → densification → cooling → packing → dispatch)
 export const steps = [
-  { n: '01', tag: 'Raw biomass', t: 'Collect', d: 'Rice husk, sawdust, groundnut shell, mustard and cotton stalk and bagasse are sourced from mills and farms around us.', img: 'raw', alt: 'Raw agricultural and wood biomass feedstocks before processing' },
-  { n: '02', tag: 'Moisture control', t: 'Dry', d: 'Material is dried to a low, even moisture level so it binds under pressure and burns clean.', img: 'dryer', alt: 'Industrial rotary drum dryer for biomass' },
-  { n: '03', tag: 'Uniform size', t: 'Crush', d: 'Hammer milling and screening give a consistent particle size.', img: 'sawdust', alt: 'A large pile of milled sawdust' },
-  { n: '04', tag: 'High density', t: 'Press', d: 'Heat and pressure bind the biomass using its own natural lignin — no chemical binders.', img: 'press', alt: 'Mechanical briquetting press extruding cylindrical briquettes' },
-  { n: '05', tag: 'Ready stock', t: 'Pack & deliver', d: 'Cooled, sorted, bagged or loose-loaded, weighed and sent as per the confirmed order.', img: 'truck', alt: 'Truck being loaded with bagged briquettes' },
+  { n: '01', tag: 'Sourcing', t: 'Source', d: 'Rice husk, sawdust, groundnut shell, mustard stalk, cotton stalk and bagasse are bought from mills and farms in the region.', img: 'raw', alt: 'Raw agricultural and wood biomass residues before processing' },
+  { n: '02', tag: 'Moisture control', t: 'Dry', d: 'Material is dried to a low, even moisture level so it presses well and burns cleanly.', img: 'dryer', alt: 'Industrial rotary drum dryer for biomass' },
+  { n: '03', tag: 'Uniform size', t: 'Crush', d: 'Material is crushed and screened to an even particle size.', img: 'sawdust', alt: 'A large pile of milled sawdust' },
+  { n: '04', tag: 'Densification', t: 'Densify', d: 'A press compacts the material under high pressure into dense briquettes or pellets.', img: 'press', alt: 'Mechanical briquetting press forming cylindrical briquettes' },
+  { n: '05', tag: 'Ready stock', t: 'Pack & dispatch', d: 'Finished fuel is cooled, packed or loose-loaded, weighed and sent as per the confirmed order.', img: 'truck', alt: 'Truck being loaded with bagged briquettes' },
 ];
 export const stages = [
-  { n: '01', icon: 'collect', tag: 'Raw biomass', t: 'Collect', d: 'Rice husk, sawdust, groundnut shell, mustard and cotton stalk and bagasse are sourced from mills and farms.', x: 'Each incoming lot is weighed and stored under dry cover to keep weather moisture out before processing.', img: 'raw', alt: 'Raw biomass residues: rice husk, sawdust, groundnut shell, stalks and bagasse' },
-  { n: '02', icon: 'dry', tag: 'Moisture control', t: 'Dry', d: 'Material is dried to a low, even moisture level.', x: 'Consistent pre-drying keeps density uniform and helps hold finished moisture below 10%.', img: 'dryer', alt: 'Rotary drum dryer drying agricultural residue in an industrial shed' },
-  { n: '03', icon: 'crush', tag: 'Uniform size', t: 'Crush', d: 'Hammer milling and screening give a consistent particle size.', x: 'Uniform particles feed smoothly into the press die without clogging or crumbling.', img: 'sawdust', alt: 'Milled sawdust ready for pressing' },
-  { n: '04', icon: 'press', tag: 'High density', t: 'Press', d: 'Heat and pressure bind the biomass using its natural lignin.', x: 'Briquettes are formed in 60, 70 and 90 mm diameters; pellets are extruded through 6 and 8 mm dies.', img: 'press', alt: 'Briquetting press compressing biomass into a solid cylindrical log' },
-  { n: '05', icon: 'cool', tag: 'Stable shape', t: 'Cool', d: 'Hot fuel cools and hardens before handling.', x: 'Controlled cooling limits surface cracks and loose fines in handling and transit.', img: 'sizes', alt: 'Cooled cylindrical briquettes in 60, 70 and 90 mm sizes' },
-  { n: '06', icon: 'pack', tag: 'Ready stock', t: 'Pack', d: 'Fuel is sorted and packed or prepared for loose loading.', x: 'Bagged or loose supply, matched to your unloading setup and covered storage.', img: 'stack', alt: 'Finished hollow briquettes stacked for dispatch' },
-  { n: '07', icon: 'truck', tag: 'Delivery', t: 'Dispatch', d: 'Loads are weighed and sent as per the confirmed order.', x: 'Truckloads are scheduled around your boiler fuel stock to help avoid shutdowns.', img: 'truck', alt: 'Truck being loaded with bagged and loose briquettes' },
+  { n: '01', icon: 'collect', tag: 'Sourcing', t: 'Source', d: 'Rice husk, sawdust, groundnut shell, mustard stalk, cotton stalk and bagasse are bought from mills and farms.', x: 'Each incoming lot is weighed and stored under cover to keep rain and damp out.', img: 'raw', alt: 'Raw biomass residues: rice husk, sawdust, groundnut shell, stalks and bagasse' },
+  { n: '02', icon: 'dry', tag: 'Moisture control', t: 'Dry', d: 'Material is dried to a low, even moisture level.', x: 'Even drying keeps density uniform. Target moisture: [PLACEHOLDER: target moisture %].', img: 'dryer', alt: 'Rotary drum dryer drying agricultural residue in an industrial shed' },
+  { n: '03', icon: 'crush', tag: 'Uniform size', t: 'Crush', d: 'Crushing and screening give an even particle size.', x: 'Even particles feed smoothly into the press and help the fuel hold its shape.', img: 'sawdust', alt: 'Milled sawdust ready for pressing' },
+  { n: '04', icon: 'press', tag: 'Densification', t: 'Densify', d: 'High pressure compacts the material into dense fuel.', x: 'Briquettes and pellets are formed in standard diameters: [PLACEHOLDER: briquette and pellet diameters].', img: 'press', alt: 'Briquetting press compressing biomass into a solid cylindrical log' },
+  { n: '05', icon: 'cool', tag: 'Stable shape', t: 'Cool', d: 'Hot fuel cools and hardens before handling.', x: 'Cooling before packing reduces cracking and loose fines in transit.', img: 'sizes', alt: 'Cooled cylindrical briquettes in three diameters' },
+  { n: '06', icon: 'pack', tag: 'Ready stock', t: 'Pack', d: 'Fuel is sorted and bagged or prepared for loose loading.', x: 'Bagged or loose supply, matched to your unloading setup and storage.', img: 'stack', alt: 'Finished hollow briquettes stacked for dispatch' },
+  { n: '07', icon: 'truck', tag: 'Delivery', t: 'Dispatch', d: 'Loads are weighed and sent as per the confirmed order.', x: 'Truckloads are planned around your fuel stock so your plant is not left short.', img: 'truck', alt: 'Truck being loaded with bagged and loose briquettes' },
 ];
 // Press-stage output for the Pellets / Briquettes toggle on /manufacturing
 export const pressOut = {
-  pellets: { t: 'Pellets', img: 'pellets', alt: 'Close-up of dense cylindrical biomass fuel pellets', d: 'Rollers force the material through a ring die, extruding 6 and 8 mm pellets for automatic feeders.' },
-  briquettes: { t: 'Briquettes', img: 'press', alt: 'Briquetting press compressing biomass into a solid cylindrical log', d: 'A ram pushes the material through a heated die, forming 60, 70 and 90 mm hollow logs cut to length.' },
+  pellets: { t: 'Pellets', img: 'pellets', alt: 'Close-up of dense cylindrical biomass fuel pellets', d: 'A pellet mill presses the material through a die to make small cylindrical pellets for automatic feeders.' },
+  briquettes: { t: 'Briquettes', img: 'press', alt: 'Briquetting press compressing biomass into a solid cylindrical log', d: 'A briquetting press forces the material through a die to form solid logs, cut to length.' },
 };
 
-// ---------- products
+// ---------- products (tech specs are placeholders until lab-tested values are supplied)
+const PH_CV = '[PLACEHOLDER: kcal/kg]';
+const PH_ASH = '[PLACEHOLDER: ash %]';
 export const products = [
   {
-    slug: 'sawdust-briquettes', short: 'Sawdust', name: 'Sawdust briquettes', d: 'Dense, low-ash fuel logs for boilers.', img: 'sizes', alt: 'Hollow cylindrical briquettes in 90, 70 and 60 mm diameters',
-    long: 'Pressed from clean wood sawdust with no chemical binders. Sawdust briquettes sit at the top of the calorific range (4,200–4,400 kcal/kg typical) with low 4–5% ash, for steady heat and less clinker in demanding thermal equipment.',
-    cv: '4,200–4,400 kcal/kg', ash: '4–5%', sizes: ['60 mm', '70 mm', '90 mm'], feed: 'Timber-mill sawdust and wood shavings',
-    uses: ['Steam & hot-water boilers', 'Thermic fluid heaters', 'Textile & dyeing plants', 'Food processing', 'Hospitals & hotels'],
-    supply: 'Supplied in HDPE/PP woven bags or as loose truckloads, based on your unloading facility.',
+    slug: 'sawdust-briquettes', short: 'Sawdust', name: 'Sawdust briquettes', d: 'Dense fuel logs pressed from wood sawdust, for boilers and furnaces.', img: 'sizes', alt: 'Hollow cylindrical biomass briquettes in three diameters',
+    long: 'Pressed from clean wood sawdust and shavings. Sawdust briquettes are dense, uniform logs that give steady heat in solid-fuel boilers, thermic fluid heaters and furnaces. Wood residue usually burns with less ash than crop-residue fuels.',
+    cv: PH_CV, ash: PH_ASH, sizes: ['[PLACEHOLDER: diameter]'], feed: 'Sawdust and wood shavings from timber mills', best: 'Boilers and thermic fluid heaters',
+    uses: ['Steam and hot-water boilers', 'Thermic fluid heaters', 'Textile and dyeing plants', 'Food processing', 'Hotels and hospitals'],
+    supply: 'Supplied in bags or as loose truckloads, based on your unloading setup. Trial loads on request.',
   },
   {
-    slug: 'rice-husk-briquettes', short: 'Rice husk', name: 'Rice husk briquettes', d: 'Economical white coal made from rice husk.', img: 'stack', alt: 'Neatly stacked hollow rice husk briquettes',
-    long: "Compacted from dried rice husk — the region's most abundant residue — without chemical additives, for dependable heat at an economical cost per kilocalorie. Well suited to rice mills, parboiling units, brick kilns and large solid-fuel boilers.",
-    cv: '3,800–4,000 kcal/kg', ash: '6–8%', sizes: ['60 mm', '70 mm', '90 mm'], feed: 'Clean paddy / rice husk from local rice mills',
-    uses: ['Rice mills & parboiling', 'Brick kilns', 'Industrial steam boilers', 'Drying kilns', 'Agro-processing'],
-    supply: 'Supplied in woven bags or loose bulk truckloads with a weighbridge slip.',
+    slug: 'rice-husk-briquettes', short: 'Rice husk', name: 'Rice husk briquettes', d: 'Economical white coal made from rice husk, a plentiful residue in Bihar.', img: 'stack', alt: 'Neatly stacked hollow rice husk briquettes',
+    long: 'Pressed from dried rice husk, one of the most plentiful crop residues in Bihar. Rice husk briquettes are an economical fuel for rice mills, brick kilns and large solid-fuel boilers. Rice husk naturally carries more ash than wood, so it suits systems that handle ash easily.',
+    cv: PH_CV, ash: PH_ASH, sizes: ['[PLACEHOLDER: diameter]'], feed: 'Rice husk from local rice mills', best: 'Rice mills, kilns and large boilers',
+    uses: ['Rice mills and parboiling', 'Brick kilns', 'Industrial steam boilers', 'Drying units', 'Agro-processing'],
+    supply: 'Supplied in bags or as loose bulk truckloads. Trial loads on request.',
   },
   {
-    slug: 'agro-mix-briquettes', short: 'Agro-mix', name: 'Agro-mix briquettes', d: 'Fuel made from groundnut shell and crop stalks.', img: 'raw', alt: 'Raw agricultural feedstocks used in agro-mix briquettes',
-    long: 'Made from screened blends of groundnut shell, mustard stalk, cotton stalk and sugarcane bagasse. Agro-mix briquettes balance steady heat (3,900–4,200 kcal/kg typical) and moderate 5–7% ash for year-round supply.',
-    cv: '3,900–4,200 kcal/kg', ash: '5–7%', sizes: ['60 mm', '70 mm', '90 mm'], feed: 'Groundnut shell, mustard stalk, cotton stalk and sugarcane bagasse',
-    uses: ['Multi-fuel industrial boilers', 'Brick kilns', 'Food & dairy plants', 'Paper & packaging mills', 'Process heating'],
-    supply: 'Available in bags or loose truckloads, on trial or monthly supply.',
+    slug: 'agro-mix-briquettes', short: 'Agro-mix', name: 'Agro-mix briquettes', d: 'Fuel made from groundnut shell, crop stalks and bagasse.', img: 'raw', alt: 'Raw agricultural residues used in agro-mix briquettes',
+    long: 'Made from screened blends of groundnut shell, mustard stalk, cotton stalk and sugarcane bagasse. Using several residues helps keep supply steady across harvest seasons. A practical general-purpose fuel for multi-fuel boilers and kilns.',
+    cv: PH_CV, ash: PH_ASH, sizes: ['[PLACEHOLDER: diameter]'], feed: 'Groundnut shell, mustard stalk, cotton stalk and bagasse', best: 'Multi-fuel boilers and kilns',
+    uses: ['Multi-fuel industrial boilers', 'Brick kilns', 'Food and dairy plants', 'Paper and packaging units', 'Process heating'],
+    supply: 'Available in bags or loose truckloads, as a trial load or regular monthly supply.',
   },
   {
-    slug: 'biomass-pellets', short: 'Pellets', name: 'Biomass pellets', d: '6 and 8 mm pellets for easy feeding.', img: 'pellets', alt: 'Close-up of dense cylindrical biomass fuel pellets',
-    long: 'Extruded cylindrical pellets for screw feeders, automatic pellet burners, hot-air generators and gasifiers. Low moisture (<10%) and compact sizing allow controlled dosing, cleaner combustion and less manual firing.',
-    cv: '3,900–4,400 kcal/kg', ash: '4–8%', sizes: ['6 mm', '8 mm'], feed: 'Graded sawdust, rice husk and agro-residue blends',
-    uses: ['Automatic pellet burners', 'Biomass gasifiers', 'Hotel & hospital water heaters', 'Commercial kitchens & bakeries', 'Industrial co-firing'],
-    supply: 'Packed in moisture-resistant bags or bulk bags.',
+    slug: 'biomass-pellets', short: 'Pellets', name: 'Biomass pellets', d: 'Small, free-flowing pellets for automatic feeders and burners.', img: 'pellets', alt: 'Close-up of dense cylindrical biomass fuel pellets',
+    long: 'Small cylindrical pellets for screw feeders, automatic pellet burners, hot-air generators and gasifiers. Their small, even size allows controlled feeding and less manual firing.',
+    cv: PH_CV, ash: PH_ASH, sizes: ['[PLACEHOLDER: diameter]'], feed: '[PLACEHOLDER: pellet raw-material mix]', best: 'Automatic burners and feeders',
+    uses: ['Automatic pellet burners', 'Biomass gasifiers', 'Hotel and hospital water heaters', 'Commercial kitchens and bakeries', 'Co-firing in boilers'],
+    supply: 'Packed in bags; bulk supply on request.',
   },
 ];
-export const productOptions = [...products.flatMap((p) => p.sizes.map((s) => `${p.name} · ${s}`)), 'Not sure yet — advise me'];
-export const specNote = 'Typical values shown; batch properties depend on feedstock mix and should be verified on a trial.';
+export const productOptions = [...products.map((p) => p.name), 'Not sure yet — advise me'];
+export const specNote = 'Specifications marked [PLACEHOLDER] will be filled in from lab-tested values. Batch properties depend on raw material and should be checked on a trial load.';
 
-// ---------- industries
+// ---------- industries (how biomass helps each)
 export const industries = [
-  { id: 'industrial-boilers', t: 'Industrial Boilers', s: 'Process steam for manufacturing', d: 'Fuel for raising process steam in solid-fuel and multi-fuel boilers.', tags: ['Process steam', 'Thermic fluid heating'], fuel: 'Sawdust or agro-mix briquettes, 60–90 mm', kind: 'steam', img: 'flame', check: 'Grate type, draft and feeding method — most coal boilers need only air or feed adjustments.' },
-  { id: 'brick-kilns', t: 'Brick Kilns', s: 'Heat support for brick firing', d: 'Biomass fuel to support brick firing.', tags: ['Kiln firing', 'Heat support'], fuel: 'Rice husk or agro-mix briquettes, 70–90 mm', kind: 'direct', img: 'kiln', check: 'Kiln type and firing pattern, so we can suggest log size and feeding rate.' },
-  { id: 'textile-dyeing', t: 'Textile & Dyeing', s: 'Steam for wet processing', d: 'Boiler fuel for the steam used in wet processing.', tags: ['Dyeing', 'Washing', 'Drying', 'Finishing'], fuel: 'Sawdust briquettes, 60–90 mm', kind: 'steam', img: 'sizes', check: 'Boiler capacity (TPH) and daily running hours.' },
-  { id: 'food-processing', t: 'Food Processing', s: 'Process heat for cooking and drying', d: 'Boiler fuel for process heat.', tags: ['Cooking', 'Blanching', 'Drying', 'Sterilising'], fuel: 'Sawdust briquettes or 6–8 mm pellets', kind: 'steam', img: 'pellets', check: 'Whether your burner is manual or auto-fed, and your storage space.' },
-  { id: 'rice-mills', t: 'Rice Mills', s: 'Fuel for paddy processing boilers', d: 'Fuel for boilers serving paddy processing.', tags: ['Parboiling', 'Paddy drying'], fuel: 'Rice husk briquettes, 70–90 mm', kind: 'steam', img: 'husk', check: 'Your own husk volumes — briquetting can make them easier to store and fire.' },
-  { id: 'dairies', t: 'Dairies', s: 'Steam and hot water for dairy plants', d: 'Our fuel fires the boiler; the dairy uses that steam in its plant.', tags: ['Pasteurisation', 'CIP cleaning', 'Sterilising'], fuel: 'Sawdust briquettes or biomass pellets', kind: 'hot', img: 'dryer', check: 'Steam pressure needed and boiler make.' },
-  { id: 'hotels', t: 'Hotels', s: 'Hot water and laundry boiler fuel', d: 'Fuel for suitable hot-water and steam boilers.', tags: ['Hot water', 'Laundry', 'Kitchen steam'], fuel: '6–8 mm pellets or 60 mm briquettes', kind: 'hot', img: 'embers', check: 'Boiler size and whether it has an automatic feeder.' },
-  { id: 'hospitals', t: 'Hospitals', s: 'Utility boiler fuel', d: 'Fuel for suitable utility boilers.', tags: ['Laundry', 'Sterilisation', 'Hot water'], fuel: '6–8 mm pellets or 60 mm sawdust briquettes', kind: 'hot', img: 'press', check: 'Backup fuel plan and storage, so supply never runs short.' },
+  { id: 'industrial-boilers', t: 'Industrial Boilers', s: 'Process steam for manufacturing', d: 'Briquettes can replace or be co-fired with coal in many solid-fuel and multi-fuel boilers that raise process steam, using a renewable fuel instead of a mined one.', tags: ['Process steam', 'Thermic fluid heating'], fuel: 'Sawdust or agro-mix briquettes', kind: 'steam', img: 'flame', check: 'Grate type, draft and feeding method. Many coal boilers need only air or feed adjustments.' },
+  { id: 'brick-kilns', t: 'Brick Kilns', s: 'Heat support for brick firing', d: 'Briquettes can supply part of the firing heat in suitable kilns, reducing the coal used per batch.', tags: ['Kiln firing', 'Heat support'], fuel: 'Rice husk or agro-mix briquettes', kind: 'direct', img: 'kiln', check: 'Kiln type and firing pattern, so we can suggest log size and feeding rate.' },
+  { id: 'foundries', t: 'Foundries', s: 'Heat for drying and pre-heating', d: 'Briquettes can fuel furnaces and ovens used for heating duties such as ladle pre-heating and core or mould drying.', tags: ['Ladle pre-heating', 'Core drying', 'Mould drying'], fuel: 'Sawdust or agro-mix briquettes', kind: 'direct', img: 'embers', check: 'Furnace type and temperature needed. Melting furnaces that need coke are usually not suited to biomass.' },
+  { id: 'food-processing', t: 'Food Processing', s: 'Process heat for cooking and drying', d: 'Cooking, blanching, drying and sterilising all use boiler steam or hot air, which biomass can provide.', tags: ['Cooking', 'Blanching', 'Drying', 'Sterilising'], fuel: 'Sawdust briquettes or biomass pellets', kind: 'steam', img: 'pellets', check: 'Whether your burner is manual or auto-fed, and your storage space.' },
+  { id: 'textile-dyeing', t: 'Textile & Dyeing', s: 'Steam for wet processing', d: 'Dyeing, washing, drying and finishing run on boiler steam; a biomass-fired boiler can make it.', tags: ['Dyeing', 'Washing', 'Drying', 'Finishing'], fuel: 'Sawdust briquettes', kind: 'steam', img: 'sizes', check: 'Boiler capacity (TPH) and daily running hours.' },
+  { id: 'dairies', t: 'Dairies', s: 'Steam and hot water for dairy plants', d: 'Pasteurisation and cleaning (CIP) need steam and hot water from a boiler that can run on biomass.', tags: ['Pasteurisation', 'CIP cleaning', 'Sterilising'], fuel: 'Sawdust briquettes or biomass pellets', kind: 'hot', img: 'dryer', check: 'Steam pressure needed and boiler make.' },
+  { id: 'rice-mills', t: 'Rice Mills', s: 'Fuel for paddy processing boilers', d: 'Parboiling and paddy drying need steam and heat. Briquetted husk is denser, so it is easier to store and feed than loose husk.', tags: ['Parboiling', 'Paddy drying'], fuel: 'Rice husk briquettes', kind: 'steam', img: 'husk', check: 'Your own husk volumes and how you feed the boiler today.' },
+  { id: 'hotels', t: 'Hotels', s: 'Hot water and laundry boiler fuel', d: 'Hot water, laundry and kitchen steam can come from a suitable biomass boiler or pellet burner.', tags: ['Hot water', 'Laundry', 'Kitchen steam'], fuel: 'Biomass pellets or sawdust briquettes', kind: 'hot', img: 'embers', check: 'Boiler size and whether it has an automatic feeder.' },
+  { id: 'hospitals', t: 'Hospitals', s: 'Utility boiler fuel', d: 'Laundry, sterilisation and hot water can be supplied by a suitable biomass-fired utility boiler.', tags: ['Laundry', 'Sterilisation', 'Hot water'], fuel: 'Biomass pellets or sawdust briquettes', kind: 'hot', img: 'press', check: 'Backup fuel plan and storage, so supply never runs short.' },
 ];
 export const industryKinds = [['all', 'All'], ['steam', 'Steam'], ['direct', 'Direct firing'], ['hot', 'Hot water']];
-export const shareDetails = ['Boiler type and make', 'Capacity (TPH or kcal/hr)', 'Current fuel being used', 'Monthly fuel requirement', 'Plant location'];
+export const shareDetails = ['Boiler, kiln or furnace type and make', 'Capacity (TPH or kcal/hr)', 'Fuel you use today', 'Monthly fuel requirement', 'Plant location'];
 
-// ---------- impact
+// ---------- impact (figures to come from HN Greenfuel's own records — no estimates shown)
 export const impact = [
-  { icon: 'boiler', to: 1000, display: '1,000', unit: 't / year', label: 'of briquettes for a mid-size boiler (illustrative example)' },
-  { icon: 'field', to: 1100, display: '1,100', unit: 't', label: 'of crop & wood residue kept from open burning' },
-  { icon: 'cloud', to: 1500, display: '1,500', unit: 't CO₂', label: 'fossil CO₂ potentially avoided vs. coal' },
+  { icon: 'boiler', display: 'TBC', unit: 't / year', label: '[PLACEHOLDER: tonnes of briquettes and pellets supplied per year]' },
+  { icon: 'field', display: 'TBC', unit: 't / year', label: '[PLACEHOLDER: tonnes of crop and wood residue bought from farmers and mills per year]' },
+  { icon: 'cloud', display: 'TBC', unit: 't CO₂', label: '[PLACEHOLDER: estimated fossil CO₂ avoided, with the method used]' },
 ];
-export const impactNote = 'Illustrative figures for a hypothetical plant using ~1,000 t of briquettes a year in place of coal. Not measured results; actual impact depends on fuel replaced, raw material and plant efficiency.';
+export const impactNote = 'These figures will be filled in from HN Greenfuel’s own supply records. Actual impact depends on the fuel replaced, raw material and plant efficiency.';
 
 export const pricing = [
-  ['Trial load', 'Test in your boiler before you commit'],
-  ['Monthly contract', 'Fixed schedule, priority dispatch'],
-  ['Spot orders', 'Truckload quantities, subject to stock'],
+  ['Trial load', 'Test our fuel in your own boiler or kiln before placing a regular order.'],
+  ['Open testing', 'Third-party or on-site testing of a trial lot is welcome.'],
+  ['References', '[PLACEHOLDER: client references, certifications or testimonials, shared with permission]'],
 ];
 
 // ---------- gallery
 export const galleryCats = ['All', 'Products', 'Manufacturing', 'Raw materials', 'In use', 'Logistics'];
 export const gallery = [
-  { img: 'sizes', cat: 'Products', t: 'Briquette diameters (60 / 70 / 90 mm)', alt: 'Hollow cylindrical briquettes in 90, 70 and 60 mm diameters' },
+  { img: 'sizes', cat: 'Products', t: 'Briquettes in three diameters', alt: 'Hollow cylindrical briquettes in three diameters' },
   { img: 'stack', cat: 'Products', t: 'Stacked hollow briquettes', alt: 'Stacked hollow biomass briquettes ready for dispatch' },
-  { img: 'pellets', cat: 'Products', t: 'Biomass pellets (6 / 8 mm)', alt: 'Dense cylindrical biomass fuel pellets' },
+  { img: 'pellets', cat: 'Products', t: 'Biomass pellets', alt: 'Dense cylindrical biomass fuel pellets' },
   { img: 'briquettes', cat: 'Products', t: 'Pressed biomass briquettes', alt: 'A heap of pressed biomass briquettes' },
-  { img: 'press', cat: 'Manufacturing', t: 'High-pressure briquetting press', alt: 'Briquetting press compressing raw biomass' },
-  { img: 'dryer', cat: 'Manufacturing', t: 'Rotary biomass dryer', alt: 'Rotary drum dryer reducing feedstock moisture' },
-  { img: 'raw', cat: 'Raw materials', t: 'Mixed raw biomass', alt: 'Rice husk, sawdust, groundnut shell, stalk and bagasse side by side' },
+  { img: 'press', cat: 'Manufacturing', t: 'Briquetting press', alt: 'Briquetting press compressing raw biomass' },
+  { img: 'dryer', cat: 'Manufacturing', t: 'Rotary biomass dryer', alt: 'Rotary drum dryer reducing raw material moisture' },
+  { img: 'raw', cat: 'Raw materials', t: 'Mixed raw biomass', alt: 'Rice husk, sawdust, groundnut shell, stalks and bagasse side by side' },
   { img: 'husk', cat: 'Raw materials', t: 'Rice husk', alt: 'Close-up of rice husk' },
   { img: 'sawdust', cat: 'Raw materials', t: 'Sawdust', alt: 'A large pile of sawdust' },
-  { img: 'field', cat: 'Raw materials', t: 'Paddy fields — where residue comes from', alt: 'Green paddy fields at sunrise' },
+  { img: 'field', cat: 'Raw materials', t: 'Paddy fields, where residue comes from', alt: 'Green paddy fields at sunrise' },
   { img: 'flame', cat: 'In use', t: 'Boiler combustion', alt: 'Briquettes burning inside a boiler furnace' },
   { img: 'flames', cat: 'In use', t: 'Open flame', alt: 'Wood burning with bright flames' },
   { img: 'embers', cat: 'In use', t: 'Glowing embers', alt: 'Glowing embers and flame' },
   { img: 'kiln', cat: 'In use', t: 'Rural brick kiln', alt: 'A rural brick kiln in India' },
-  { img: 'burning', cat: 'In use', t: 'Open stubble burning — what we help avoid', alt: 'Smoke from crop-residue burning in a field' },
+  { img: 'burning', cat: 'In use', t: 'Open stubble burning, which residue buying helps avoid', alt: 'Smoke from crop-residue burning in a field' },
   { img: 'truck', cat: 'Logistics', t: 'Bagged truck dispatch', alt: 'Truck being loaded with bagged briquettes' },
 ];
 
 // ---------- FAQ
 export const faqs = [
-  ['Can I use biomass briquettes in my existing coal boiler?', 'In most cases, yes. Biomass briquettes work in the majority of solid-fuel and multi-fuel boilers, often with only minor air-draft or feed adjustments. Share your boiler type and capacity and we can advise on size and a trial load.'],
-  ['What calorific value and moisture should I expect?', 'Typical gross calorific value is 3,800–4,400 kcal/kg depending on raw material, with moisture kept below 10%. Sawdust grades sit at the upper end (4,200–4,400 kcal/kg); rice-husk grades around 3,800–4,000 kcal/kg. Actual results vary by batch and should be verified on a trial.'],
-  ['Which diameter should I pick — 60, 70 or 90 mm, or 6–8 mm pellets?', '90 mm logs suit large boilers and brick kilns with manual feeding; 60 and 70 mm logs feed evenly in small-to-medium furnaces. 6 and 8 mm pellets are for automatic screw feeders, pellet burners and gasifiers.'],
-  ['How is pricing calculated?', 'Price is quoted per tonne (INR) on request, based on grade, diameter, packing (bags or loose), monthly volume and delivery distance. Long-term monthly schedules get the best rates.'],
-  ['What is the minimum order, and can we test a trial load first?', 'We supply by the truckload and can arrange trial loads so your boiler team can check combustion, steam output and ash before committing to monthly tonnage.'],
-  ['Are chemical binders or glues used?', 'No. High mechanical pressure and frictional heat activate the natural lignin in wood and crop fibre, which binds the briquette or pellet. No synthetic binders or chemical additives are used.'],
-  ['How do briquettes compare with Indian thermal coal?', 'Typical thermal coal often carries 25–45% ash and measurable sulphur; briquettes typically carry 4–8% ash and very little sulphur. That means less ash to dispose of, less clinker and less soot — from a renewable, biogenic source.'],
-  ['How should briquettes and pellets be stored?', 'Under a dry roof or tarpaulin, off damp ground, so moisture stays below 10%. Bagged fuel stacks neatly in less space and makes far less black dust than loose coal.'],
-  ['Do you handle delivery to our plant?', 'Yes. We coordinate truckloads to your plant gate with weighbridge documentation, or you can arrange ex-works pickup with your own transport.'],
-  ['What raw materials go into HN Greenfuel products?', 'Sawdust, rice husk, groundnut shell, mustard stalk, cotton stalk and sugarcane bagasse from farms and agro-processing mills in the region.'],
-  ['How does buying briquettes help curb stubble burning?', 'Dependable demand for husks and stalks after harvest lets farmers and mills earn from residue instead of burning it in open fields.'],
-  ['Can farmers or mill owners sell raw biomass to HN Greenfuel?', 'Yes. Farmers, FPOs, sawmills and rice mills with steady volumes of dry sawdust, husk, stalks or shells can share their details on our Raw Material Suppliers page.'],
+  ['Can I use biomass briquettes in my existing coal boiler?', 'Often, yes. Many solid-fuel and multi-fuel boilers can burn briquettes with air-draft or feed adjustments. Share your boiler type and capacity and we will suggest a fuel, a size and a trial load.'],
+  ['What calorific value and moisture should I expect?', 'Typical values are [PLACEHOLDER: calorific value range in kcal/kg] with moisture below [PLACEHOLDER: max moisture %]. They vary by raw material and batch, so we recommend checking them on a trial load.'],
+  ['Which size should I choose?', 'Our briquettes come in [PLACEHOLDER: briquette diameters] and pellets in [PLACEHOLDER: pellet diameters]. Larger logs generally suit large boilers and kilns with manual feeding; pellets suit automatic screw feeders, pellet burners and gasifiers.'],
+  ['How is pricing calculated?', 'Price is quoted per tonne in INR, based on grade, size, packing (bags or loose), monthly volume and delivery distance. Ask for a quote with your requirement.'],
+  ['What is the minimum order, and can we test a trial load first?', 'Minimum order: [PLACEHOLDER: minimum order quantity]. We can arrange a trial load so your boiler team can check combustion, steam output and ash before a monthly order.'],
+  ['Are chemical binders or glues used?', 'No. Pressure and heat during pressing activate the natural lignin in wood and crop fibre, which holds the briquette or pellet together.'],
+  ['How do briquettes compare with Indian thermal coal?', 'Indian thermal coal is typically high in ash and contains sulphur. Biomass briquettes are made from plant residue, are generally low in sulphur and usually leave less ash. Ash varies by raw material: rice husk grades carry more ash than sawdust grades.'],
+  ['How should briquettes and pellets be stored?', 'Under a dry roof or tarpaulin, off damp ground, so they stay dry. Bagged fuel stacks neatly and makes less dust than loose coal.'],
+  ['Do you deliver to our plant?', 'Yes. We arrange truckloads to your plant gate, or you can collect ex-works with your own transport. Delivery area: [PLACEHOLDER: districts and states served].'],
+  ['What raw materials go into HN Greenfuel products?', 'Rice husk, sawdust, groundnut shell, mustard stalk, cotton stalk and sugarcane bagasse from farms and agro-processing mills in the region.'],
+  ['How does buying briquettes help reduce stubble burning?', 'Steady demand for husk and stalks after harvest gives farmers and mills a way to earn from residue instead of burning it in the open.'],
+  ['Can farmers or mill owners sell raw biomass to HN Greenfuel?', 'Yes. Farmers, FPOs, sawmills and rice mills with regular volumes of dry sawdust, husk, stalks or shells can share their details on our Raw Material Suppliers page.'],
 ];
 
 // ---------- about
 export const values = [
-  ['Consistency', 'We pay attention to material, size and moisture.'],
-  ['Honesty', 'We share clear specifications and commercial terms.'],
+  ['Consistency', 'We watch raw material, size and moisture on every batch.'],
+  ['Honesty', 'We share clear specifications and commercial terms, and we do not overstate results.'],
   ['Reliability', 'We plan supply around confirmed requirements.'],
-  ['Responsibility', 'We encourage better use of biomass residue.'],
-  ['Partnership', 'We value long-term relationships with buyers and suppliers.'],
+  ['Responsibility', 'We help put crop and wood residue to good use.'],
+  ['Partnership', 'We build long-term relationships with buyers and suppliers.'],
 ];
-export const workWith = ['Share your boiler type and monthly requirement.', 'We suggest a suitable fuel and size.', 'Test a trial quantity, subject to availability.', 'Confirm price, quality and delivery terms.', 'Receive supply and share your feedback.'];
+export const workWith = ['Share your boiler or kiln type and monthly requirement.', 'We suggest a suitable fuel and size.', 'Test a trial load, subject to availability.', 'Agree price, quality and delivery terms in writing.', 'Receive regular supply and share feedback.'];
 
 // ---------- quality
 export const checks = [
-  { v: 'Below 10%', t: 'Moisture content', d: 'Checked on incoming feedstock, after drying and on finished batches using moisture meters and oven-dry checks.', why: 'Excess moisture wastes boiler heat and weakens briquettes in transport.' },
-  { v: '4–8% (by grade)', t: 'Ash content', d: 'Watched by feedstock grade (sawdust 4–5%, agro-mix 5–7%, rice husk 6–8%), with screening to keep soil and grit out.', why: 'Lower ash means fewer grate cleanouts, less clinker and less ash disposal.' },
-  { v: '3,800–4,400 kcal/kg', t: 'Calorific value', d: 'Tracked by raw-material mix and batch, so buyers know the heat to expect.', why: 'A predictable GCV helps engineers plan fuel-to-steam ratios and cost.' },
-  { v: '60/70/90 mm & 6/8 mm', t: 'Compaction & sizing', d: 'Visual and physical checks on diameter, surface density and loose fines before packing or loading.', why: 'Dense, uniform fuel feeds smoothly and holds shape through unloading.' },
+  { v: '[PLACEHOLDER: max %]', t: 'Moisture content', d: 'Checked on incoming raw material, after drying and on finished batches. Method: [PLACEHOLDER: test method or equipment].', why: 'Too much moisture wastes boiler heat and weakens the fuel in transport.' },
+  { v: '[PLACEHOLDER: % by grade]', t: 'Ash content', d: 'Watched by raw material, with screening to keep soil and grit out.', why: 'Lower ash means fewer grate cleanouts, less clinker and less ash disposal.' },
+  { v: '[PLACEHOLDER: kcal/kg]', t: 'Calorific value', d: 'Tracked by raw-material mix and batch, so buyers know the heat to expect.', why: 'A predictable calorific value helps engineers plan fuel use and cost.' },
+  { v: '[PLACEHOLDER: sizes]', t: 'Density & size', d: 'Checks on diameter, firmness and loose fines before packing or loading.', why: 'Dense, uniform fuel feeds smoothly and holds its shape during unloading.' },
 ];
-export const qualityNote = 'We publish typical ranges by raw material, not certificates or lab reports. Request a trial load to verify the numbers on your own boiler; third-party or buyer-site testing is welcome.';
+export const qualityNote = 'We will publish lab-tested values here. Until then, request a trial load to check the fuel on your own boiler; third-party or buyer-site testing is welcome. Certifications: [PLACEHOLDER: certifications, if any].';
 
 // ---------- suppliers
 export const supplierPerks = [
-  ['Steady buyer', 'Ongoing requirement for dry husks, stalks, shells and timber-mill sawdust.'],
-  ['Pickup options', 'Plant-gate delivery or coordinated bulk pickup, depending on distance and volume.'],
-  ['Fair weighment', 'Every trolley or truck is weighed and checked openly for moisture and grit.'],
-  ['No burning', 'Earn from harvest residue while clearing fields without open fire.'],
+  ['Regular buyer', 'We buy dry husk, stalks, shells and timber-mill sawdust through the year, subject to quality.'],
+  ['Pickup options', 'Deliver to our plant gate or arrange a bulk pickup, depending on distance and volume.'],
+  ['Clear weighment', 'Material is weighed on receipt and checked for moisture and grit, with rates agreed before pickup.'],
+  ['No burning', 'Earn from harvest residue and clear your fields without open fire.'],
 ];
 export const residueTypes = ['Rice husk', 'Sawdust / wood shavings', 'Groundnut shell', 'Mustard stalk', 'Cotton stalk', 'Sugarcane bagasse', 'Other dry agro-residue'];
 
@@ -294,6 +309,6 @@ export const terms = [
   ['External links', ['We are not responsible for third-party websites.']],
   ['Liability', ['To the extent allowed by law, we are not liable for indirect losses from use of this website.']],
   ['Changes', ['We may update these terms on this page.']],
-  ['Governing law', ['Laws of India; competent courts in India have jurisdiction.']],
+  ['Governing law', ['Laws of India; courts at [PLACEHOLDER: city of jurisdiction] have jurisdiction.']],
   ['Contact', ['For questions about these terms, contact HN Greenfuel using the details below.']],
 ];

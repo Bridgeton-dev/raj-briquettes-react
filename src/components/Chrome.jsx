@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { site, ph, routes, mainNav, moreNav, label, footCompany, footExplore, credits, imageNote, waLink, telLink } from '../data.js';
+import { site, ph, routes, mainNav, moreNav, label, footCompany, footExplore, credits, imageNote, waLink, telLink, has } from '../data.js';
 import { gsap, EASE, prefersReduced, ScrollTrigger, SplitText, holdScroll } from '../lib/motion.js';
 import { Arrow, Mark } from './ui.jsx';
 import { GENERIC_MSG } from '../lib/whatsapp.js';
@@ -76,7 +76,7 @@ export function Header({ path }) {
   return (
     <>
       <header className={`hdr${scrolled ? ' scrolled' : ''}${hidden && !open && !more ? ' hide' : ''}${open ? ' menu-open' : ''}`} onFocus={() => setHidden(false)}>
-        <div className="hdr-in wrap">
+        <div className="hdr-in">
           <Link to="/" className="logo" aria-label="HN Greenfuel — home"><Mark /><span><b>HN</b> Greenfuel</span></Link>
           <nav className="nav" aria-label="Main">
             {mainNav.map((p) => <NavLink key={p} to={p} end={p === '/'} className="nav-a"><span className="nav-t"><span data-t={label(p)}>{label(p)}</span></span></NavLink>)}
@@ -107,8 +107,11 @@ export function Header({ path }) {
 function MobileMenu({ open, close }) {
   const t = open ? 0 : -1;
   return (
+    <>
+    {/* dim the page behind the rounded menu panel; a tap outside the panel closes it */}
+    <div className={`menu-scrim${open ? ' open' : ''}`} aria-hidden="true" onClick={close} />
     <div id="menu" className={`menu${open ? ' open' : ''}`} role="dialog" aria-modal={open ? 'true' : undefined} aria-label="Site menu" aria-hidden={!open} inert={open ? undefined : ''} data-lenis-prevent>
-      <nav className="menu-in wrap" aria-label="Mobile">
+      <nav className="menu-in" aria-label="Mobile">
         <ol className="menu-list">
           {routes.map(([p, l], i) => (
             <li key={p} style={{ '--i': i }}>
@@ -123,16 +126,17 @@ function MobileMenu({ open, close }) {
         <div className="menu-foot" style={{ '--i': routes.length }}>
           <Link to="/contact" className="btn btn-amber btn-block" onClick={close} tabIndex={t}>Get a Quote <Arrow /></Link>
           <div className="menu-2">
-            <a className="btn btn-line" href={telLink()} onClick={close} tabIndex={t} aria-label={`Call us: ${ph.phone}`}>Call us</a>
+            <a className="btn btn-line" href={telLink()} onClick={close} tabIndex={t} aria-label={has(ph.phone) ? `Call us: ${ph.phone}` : 'Call us'}>Call us</a>
             <a className="btn btn-wa" href={waLink()} target="_blank" rel="noopener noreferrer" tabIndex={t}>WhatsApp ↗</a>
           </div>
           <div className="menu-legal">
             <span className="menu-legal-n">{site.legal}</span>
-            <span>{site.region} · Phone: {ph.phone}</span>
+            <span>{site.region}{has(ph.phone) && <> · Phone: {ph.phone}</>}</span>
           </div>
         </div>
       </nav>
     </div>
+    </>
   );
 }
 
@@ -162,8 +166,7 @@ export function Footer() {
           <nav className="ftr-col" aria-label="Explore"><h3>Explore</h3>{footExplore.map((p) => <Link key={p} to={p}>{label(p)}</Link>)}</nav>
           <div className="ftr-col ftr-contact">
             <h3>Contact</h3>
-            <span>{site.phone}</span><span>{site.email}</span><span>{site.address}</span><span>{site.gst}</span><span>{site.hours}</span>
-            <small>Contact details shown are placeholders.</small>
+            {[site.phone, site.email, site.address, site.gst, site.hours].filter(has).map((v) => <span key={v}>{v}</span>)}
           </div>
         </div>
         <div className="ftr-word" ref={word} aria-hidden="true">{'HN Greenfuel'.split(' ').map((w) => <span key={w}>{w}</span>)}</div>

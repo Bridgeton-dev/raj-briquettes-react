@@ -5,7 +5,7 @@ import { pageFx, ScrollTrigger } from '../lib/motion.js';
 import { openEnquiry } from '../lib/enquiry.js';
 import {
   feedstocks, stats, compareRows, compareBars, compareWhy, compareNote, steps, products, industries,
-  impact, impactNote, pricing, faqs, waLink,
+  impact, impactNote, pricing, faqs, waLink, has,
 } from '../data.js';
 
 export const Arrow = () => (
@@ -86,21 +86,34 @@ const STAT_ICONS = {
   cloud: <><path d="M7 17a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.5A3.3 3.3 0 0 1 17 17z" /><path d="M5 20.5l14-14" /></>,
 };
 
-/** Stat cards: icon, count-up number, unit, label and an amber accent line, revealed in a stagger. */
+/** Stat cards: icon, count-up number, unit, label and an amber accent line, revealed in a stagger.
+ *  Items with a `value` field are optional-figure cards: a real value renders the number style (value + unit + metric);
+ *  a missing / 'TBC' value renders the text style (bold title + text); with neither, the card is not rendered. */
+const statMode = (s) => {
+  if (s.value === undefined) return has(s.display) ? 'num' : null;
+  if (has(s.value)) return 'num';
+  return has(s.title) ? 'text' : null;
+};
 export function Stats({ items = stats, dark }) {
+  const list = items.map((s) => [s, statMode(s)]).filter(([, m]) => m);
+  if (!list.length) return null;
   return (
-    <ul className={`scards scards-${items.length}${dark ? ' scards-glass' : ''}`} data-stagger>
-      {items.map((s) => (
-        <li key={s.label} className="scard">
+    <ul className={`scards scards-${list.length}${dark ? ' scards-glass' : ''}`} data-stagger>
+      {list.map(([s, mode]) => (
+        <li key={s.title || s.label} className={`scard${mode === 'text' ? ' scard-text' : ''}`}>
           <span className="scard-line" aria-hidden="true" />
           <span className="scard-ic" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{STAT_ICONS[s.icon] || STAT_ICONS.leaf}</svg>
           </span>
-          <span className="scard-v">
-            <b className="scard-n" data-count={s.to} data-from={s.from} data-pre={s.pre}>{s.display}</b>
-            <span className="scard-u">{s.unit}</span>
-          </span>
-          <span className="scard-l">{s.label}</span>
+          {mode === 'num' ? (
+            <span className="scard-v">
+              <b className="scard-n" data-count={s.to} data-from={s.from} data-pre={s.pre}>{s.value !== undefined ? s.value : s.display}</b>
+              {has(s.unit) && <span className="scard-u">{s.unit}</span>}
+            </span>
+          ) : (
+            <span className="scard-v"><b className="scard-h">{s.title}</b></span>
+          )}
+          <span className="scard-l">{mode === 'num' && s.value !== undefined ? (has(s.metric) ? s.metric : s.text) : (s.label || s.text)}</span>
         </li>
       ))}
     </ul>
@@ -128,7 +141,7 @@ export function Compare() {
         <table>
           <thead><tr><th scope="col">Parameter</th><th scope="col" className="hl">Biomass {mode}</th><th scope="col">Indian thermal coal</th></tr></thead>
           <tbody>
-            {compareRows.map((r) => (
+            {compareRows.filter((r) => has(r[col])).map((r) => (
               <tr key={r[0]}><th scope="row">{r[0]}</th><td className="hl" key={mode}>{r[col]}</td><td>{r[3]}</td></tr>
             ))}
           </tbody>
@@ -195,8 +208,8 @@ export function ProductCards({ list = products, h = 'h3' }) {
           <div className="pcard-b">
             <H className="pcard-t"><Link to={`/products/${p.slug}`}>{p.name}</Link></H>
             <p className="mute">{p.d}</p>
-            <dl className="pcard-spec"><div><dt>Raw material</dt><dd>{p.feed}</dd></div><div><dt>Best for</dt><dd>{p.best}</dd></div></dl>
-            <p className="chips">{p.sizes.map((s) => <span key={s}>{s}</span>)}</p>
+            <dl className="pcard-spec">{has(p.feed) && <div><dt>Raw material</dt><dd>{p.feed}</dd></div>}{has(p.best) && <div><dt>Best for</dt><dd>{p.best}</dd></div>}</dl>
+            {has(p.sizes) && <p className="chips">{p.sizes.filter(has).map((s) => <span key={s}>{s}</span>)}</p>}
             <div className="pcard-act">
               <Link to={`/products/${p.slug}`} className="link">Details &amp; specs <Arrow /></Link>
               <button type="button" className="btn btn-sm btn-forest" onClick={(e) => openEnquiry(p.name, e.currentTarget)} aria-haspopup="dialog" aria-label={`Enquire about ${p.name}`}>Enquire</button>
@@ -252,7 +265,7 @@ export function Pricing() {
         <Link to="/contact" className="btn btn-amber" data-fade>Request a quote <Arrow /></Link>
       </div>
       <ul className="price-list" data-stagger>
-        {pricing.map(([t, d], i) => <li key={t}><span className="price-n">{String(i + 1).padStart(2, '0')}</span><b>{t}</b><span>{d}</span></li>)}
+        {pricing.filter(([, d]) => has(d)).map(([t, d], i) => <li key={t}><span className="price-n">{String(i + 1).padStart(2, '0')}</span><b>{t}</b><span>{d}</span></li>)}
       </ul>
     </div>
   );

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import Photo from '../components/Photo.jsx';
 import { Page, PageHero, Head, ProductCards, Arrow } from '../components/ui.jsx';
-import { values, workWith, site, ph } from '../data.js';
+import { values, workWith, site, ph, has } from '../data.js';
 
 export default function About() {
   return (
@@ -14,7 +14,7 @@ export default function About() {
             <p className="eyebrow" data-fade>Who we are</p>
             <h2 data-split>Practical solid fuel for <em>industrial heating.</em></h2>
             <p className="lede" data-fade>HN GREENFUEL ARGO INDUSTRIES PRIVATE LIMITED (HN Greenfuel) makes biomass briquettes and pellets, also called white coal, in {site.region}. We press agricultural and wood residue into dense solid fuel for boilers, kilns and furnaces that want to use less coal.</p>
-            <p className="mute mt" data-fade>Our story: [PLACEHOLDER: founding year, founders and how the company started].</p>
+            {has(ph.story) && <p className="mute mt" data-fade>Our story: {ph.story}.</p>}
             <h3 className="h4 mt" data-fade>Why we do this</h3>
             <p className="mute" data-fade>Large amounts of crop and wood residue have little use, and some is burnt in the open. At the same time, industries need dependable heat. We connect the two by turning residue into fuel.</p>
             <h3 className="h4 mt" data-fade>Why Bihar</h3>
@@ -67,16 +67,9 @@ export default function About() {
           <Head eyebrow="Company details" title={<>Registration &amp; <em>contact.</em></>} />
           <div className="kv" data-fade>
             <dl>
-              <div><dt>Business name</dt><dd>{site.name}</dd></div>
-              <div><dt>Legal name</dt><dd>{site.legal}</dd></div>
-              <div><dt>Region</dt><dd>{site.region}</dd></div>
-              <div><dt>CIN</dt><dd>{ph.cin}</dd></div>
-              <div><dt>GSTIN</dt><dd>{ph.gst}</dd></div>
-              <div><dt>Address</dt><dd>{ph.address}</dd></div>
-              <div><dt>Phone</dt><dd>{ph.phone}</dd></div>
-              <div><dt>Email</dt><dd>{ph.email}</dd></div>
+              {[['Business name', site.name], ['Legal name', site.legal], ['Region', site.region], ['CIN', ph.cin], ['GSTIN', ph.gst], ['Address', ph.address], ['Phone', ph.phone], ['Email', ph.email]]
+                .filter(([, v]) => has(v)).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
             </dl>
-            <p className="note">Contact details shown are placeholders.</p>
           </div>
         </div>
       </section>

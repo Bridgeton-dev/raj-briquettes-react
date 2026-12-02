@@ -187,7 +187,7 @@ export default function ContactForm({ idp = 'f', initialProduct = '', fromQuery 
             <b>WhatsApp is opening with your enquiry. Please press Send to complete.</b>
             {(!sent.opened || !hasWaNumber) && (
               <>
-                <p>{!hasWaNumber ? 'Our WhatsApp number is not set on this site yet, so WhatsApp will ask you to choose the chat.' : "Didn't open? Your browser may have blocked the pop-up."}</p>
+                <p>{!hasWaNumber ? 'If WhatsApp asks you to choose a chat, or did not open, use the buttons below.' : "Didn't open? Your browser may have blocked the pop-up."}</p>
                 <div className="f-fallback">
                   <a className="btn btn-sm btn-forest" href={sent.url} target="_blank" rel="noopener noreferrer"><WaIcon size={18} /> Open WhatsApp</a>
                   <button type="button" className="btn btn-sm btn-line" onClick={copy}>Copy message</button>

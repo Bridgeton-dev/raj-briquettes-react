@@ -18,6 +18,19 @@ export const site = {
 };
 
 // Page-content contact placeholders in the [PLACEHOLDER: …] format. The footer and the tel/WhatsApp link logic still use site.*.
+// has(v): true only for a real value. False for empty, 'TBC', anything containing PLACEHOLDER, a [bracketed] placeholder or XXXX.
+// Every field without real data renders nothing (or qualitative text) — fill the value here and it appears automatically.
+export const has = (v) => {
+  if (v == null || v === false) return false;
+  if (Array.isArray(v)) return v.some(has);
+  const t = String(v).trim();
+  if (!t || /^tbc$/i.test(t)) return false;
+  return !/PLACEHOLDER|\[[^\]]*\]|XXXX/i.test(t);
+};
+// opt`text ${value} text` → the sentence when every value is real, otherwise ''. sentence(...) joins the non-empty parts.
+export const opt = (strs, ...vals) => (vals.every(has) ? strs.reduce((a, x, i) => a + x + (i < vals.length ? vals[i] : ''), '') : '');
+export const sentence = (...parts) => parts.filter(Boolean).join(' ');
+
 export const ph = {
   phone: '[PLACEHOLDER: phone number]',
   email: '[PLACEHOLDER: email address]',
@@ -27,6 +40,26 @@ export const ph = {
   hours: '[PLACEHOLDER: business hours]',
   response: '[PLACEHOLDER: response time, e.g. 1 working day]',
   map: '[PLACEHOLDER: Google Maps link]',
+  story: '[PLACEHOLDER: founding year, founders and how the company started]',
+};
+
+// Figures that HN Greenfuel has not supplied yet. Sentences that use them read naturally without them (see opt/sentence).
+export const facts = {
+  cvRange: '[PLACEHOLDER: calorific value range in kcal/kg]',
+  cvTypical: '[PLACEHOLDER: typical kcal/kg from lab test]',
+  maxMoisture: '[PLACEHOLDER: max moisture %]',
+  targetMoisture: '[PLACEHOLDER: target moisture %]',
+  diameters: '[PLACEHOLDER: briquette and pellet diameters]',
+  briquetteDia: '[PLACEHOLDER: briquette diameters]',
+  pelletDia: '[PLACEHOLDER: pellet diameters]',
+  moq: '[PLACEHOLDER: minimum order quantity]',
+  deliveryArea: '[PLACEHOLDER: districts and states served]',
+  purchaseAreas: '[PLACEHOLDER: districts where we buy]',
+  certifications: '[PLACEHOLDER: certifications, if any]',
+  testMethod: '[PLACEHOLDER: test method or equipment]',
+  references: '[PLACEHOLDER: client references, certifications or testimonials, shared with permission]',
+  jurisdiction: '[PLACEHOLDER: city of jurisdiction]',
+  plantPhotos: '[PLACEHOLDER: real plant and product photos]',
 };
 
 // every wa.me link on the site goes through the one number in src/lib/whatsapp.js
@@ -113,7 +146,7 @@ export const compareRows = [
   ['Carbon type', 'Biogenic (from plants)', 'Biogenic (from plants)', 'Fossil'],
   ['Sulphur', 'Generally low', 'Generally low', 'Present; varies by grade'],
   ['Ash', 'Usually lower than Indian coal; varies by raw material', 'Usually lower than Indian coal; varies by raw material', 'Indian thermal coal is typically high-ash'],
-  ['Calorific value', '[PLACEHOLDER: typical kcal/kg from lab test]', '[PLACEHOLDER: typical kcal/kg from lab test]', 'Varies widely by grade'],
+  ['Calorific value', facts.cvTypical, facts.cvTypical, 'Varies widely by grade'], // row hidden until the biomass value is real
   ['Size and handling', 'Uniform logs; bagged or loose', 'Small, free-flowing; suits auto feeders', 'Irregular lumps and fines'],
   ['Best suited for', 'Boilers, kilns and furnaces', 'Automatic feeders and burners', 'Coal-fired systems'],
 ];
@@ -136,9 +169,9 @@ export const steps = [
 ];
 export const stages = [
   { n: '01', icon: 'collect', tag: 'Sourcing', t: 'Source', d: 'Rice husk, sawdust, groundnut shell, mustard stalk, cotton stalk and bagasse are bought from mills and farms.', x: 'Each incoming lot is weighed and stored under cover to keep rain and damp out.', img: 'raw', alt: 'Raw biomass residues: rice husk, sawdust, groundnut shell, stalks and bagasse' },
-  { n: '02', icon: 'dry', tag: 'Moisture control', t: 'Dry', d: 'Material is dried to a low, even moisture level.', x: 'Even drying keeps density uniform. Target moisture: [PLACEHOLDER: target moisture %].', img: 'dryer', alt: 'Rotary drum dryer drying agricultural residue in an industrial shed' },
+  { n: '02', icon: 'dry', tag: 'Moisture control', t: 'Dry', d: 'Material is dried to a low, even moisture level.', x: sentence('Even drying keeps density uniform.', opt`Target moisture: ${facts.targetMoisture}.`), img: 'dryer', alt: 'Rotary drum dryer drying agricultural residue in an industrial shed' },
   { n: '03', icon: 'crush', tag: 'Uniform size', t: 'Crush', d: 'Crushing and screening give an even particle size.', x: 'Even particles feed smoothly into the press and help the fuel hold its shape.', img: 'sawdust', alt: 'Milled sawdust ready for pressing' },
-  { n: '04', icon: 'press', tag: 'Densification', t: 'Densify', d: 'High pressure compacts the material into dense fuel.', x: 'Briquettes and pellets are formed in standard diameters: [PLACEHOLDER: briquette and pellet diameters].', img: 'press', alt: 'Briquetting press compressing biomass into a solid cylindrical log' },
+  { n: '04', icon: 'press', tag: 'Densification', t: 'Densify', d: 'High pressure compacts the material into dense fuel.', x: opt`Briquettes and pellets are formed in standard diameters: ${facts.diameters}.` || 'Briquettes and pellets are formed in standard diameters.', img: 'press', alt: 'Briquetting press compressing biomass into a solid cylindrical log' },
   { n: '05', icon: 'cool', tag: 'Stable shape', t: 'Cool', d: 'Hot fuel cools and hardens before handling.', x: 'Cooling before packing reduces cracking and loose fines in transit.', img: 'sizes', alt: 'Cooled cylindrical briquettes in three diameters' },
   { n: '06', icon: 'pack', tag: 'Ready stock', t: 'Pack', d: 'Fuel is sorted and bagged or prepared for loose loading.', x: 'Bagged or loose supply, matched to your unloading setup and storage.', img: 'stack', alt: 'Finished hollow briquettes stacked for dispatch' },
   { n: '07', icon: 'truck', tag: 'Delivery', t: 'Dispatch', d: 'Loads are weighed and sent as per the confirmed order.', x: 'Truckloads are planned around your fuel stock so your plant is not left short.', img: 'truck', alt: 'Truck being loaded with bagged and loose briquettes' },
@@ -197,7 +230,9 @@ export const applications = ['Boiler', 'Brick Kiln', 'Furnace', 'Foundry', 'Food
 export const frequencies = ['One-time', 'Monthly', 'Regular supply'];
 // /contact?industry=… (Industries page) → closest Application option
 export const industryToApplication = { 'Industrial Boilers': 'Boiler', 'Brick Kilns': 'Brick Kiln', Foundries: 'Foundry', 'Food Processing': 'Food Processing', 'Textile & Dyeing': 'Textile', Dairies: 'Dairy' };
-export const specNote = 'Specifications marked [PLACEHOLDER] will be filled in from lab-tested values. Batch properties depend on raw material and should be checked on a trial load.';
+// Spec rows without a real value are hidden; while any are missing the page adds specPendingNote.
+export const specNote = 'Batch properties depend on raw material and should be checked on a trial load.';
+export const specPendingNote = 'Detailed specifications are shared with each quote.';
 
 // ---------- industries (how biomass helps each)
 export const industries = [
@@ -214,18 +249,19 @@ export const industries = [
 export const industryKinds = [['all', 'All'], ['steam', 'Steam'], ['direct', 'Direct firing'], ['hot', 'Hot water']];
 export const shareDetails = ['Boiler, kiln or furnace type and make', 'Capacity (TPH or kcal/hr)', 'Fuel you use today', 'Monthly fuel requirement', 'Plant location'];
 
-// ---------- impact (figures to come from HN Greenfuel's own records — no estimates shown)
+// ---------- impact. Qualitative cards (title + text). Each has an optional value/unit from HN Greenfuel's own records:
+// while value is missing or 'TBC' the card shows the text style; put a real figure in value and it renders as a number + unit + metric.
 export const impact = [
-  { icon: 'boiler', display: 'TBC', unit: 't / year', label: '[PLACEHOLDER: tonnes of briquettes and pellets supplied per year]' },
-  { icon: 'field', display: 'TBC', unit: 't / year', label: '[PLACEHOLDER: tonnes of crop and wood residue bought from farmers and mills per year]' },
-  { icon: 'cloud', display: 'TBC', unit: 't CO₂', label: '[PLACEHOLDER: estimated fossil CO₂ avoided, with the method used]' },
+  { icon: 'cloud', title: 'Residue put to use', text: 'Crop and wood residue becomes industrial fuel instead of being left to rot or burnt in the open.', value: 'TBC', unit: 't CO₂', metric: 'Estimated fossil CO₂ avoided', method: '[PLACEHOLDER: method used for the CO₂ estimate]' },
+  { icon: 'field', title: 'Income for farmers and mills', text: 'Buying agro-residue locally gives farmers and mills an extra source of income.', value: 'TBC', unit: 't / year', metric: 'Crop and wood residue bought from farmers and mills per year' },
+  { icon: 'boiler', title: 'A cleaner replacement for coal', text: 'Biomass briquettes and pellets can replace coal in boilers, kilns and furnaces.', value: 'TBC', unit: 't / year', metric: 'Briquettes and pellets supplied per year' },
 ];
-export const impactNote = 'These figures will be filled in from HN Greenfuel’s own supply records. Actual impact depends on the fuel replaced, raw material and plant efficiency.';
+export const impactNote = 'Actual impact depends on the fuel replaced, raw material and plant efficiency.';
 
 export const pricing = [
   ['Trial load', 'Test our fuel in your own boiler or kiln before placing a regular order.'],
   ['Open testing', 'Third-party or on-site testing of a trial lot is welcome.'],
-  ['References', '[PLACEHOLDER: client references, certifications or testimonials, shared with permission]'],
+  ['References', facts.references], // hidden until real
 ];
 
 // ---------- gallery
@@ -252,14 +288,15 @@ export const gallery = [
 // ---------- FAQ
 export const faqs = [
   ['Can I use biomass briquettes in my existing coal boiler?', 'Often, yes. Many solid-fuel and multi-fuel boilers can burn briquettes with air-draft or feed adjustments. Share your boiler type and capacity and we will suggest a fuel, a size and a trial load.'],
-  ['What calorific value and moisture should I expect?', 'Typical values are [PLACEHOLDER: calorific value range in kcal/kg] with moisture below [PLACEHOLDER: max moisture %]. They vary by raw material and batch, so we recommend checking them on a trial load.'],
-  ['Which size should I choose?', 'Our briquettes come in [PLACEHOLDER: briquette diameters] and pellets in [PLACEHOLDER: pellet diameters]. Larger logs generally suit large boilers and kilns with manual feeding; pellets suit automatic screw feeders, pellet burners and gasifiers.'],
+  ['What calorific value and moisture should I expect?', (opt`Typical values are ${facts.cvRange} with moisture below ${facts.maxMoisture}. They vary by raw material and batch, so we recommend checking them on a trial load.`
+    || sentence(opt`Typical calorific value is ${facts.cvRange}.`, opt`Moisture is typically below ${facts.maxMoisture}.`, 'Calorific value and moisture vary by raw material and batch, so we recommend checking them on a trial load.'))],
+  ['Which size should I choose?', sentence(opt`Our briquettes come in ${facts.briquetteDia} and pellets in ${facts.pelletDia}.` || sentence(opt`Our briquettes come in ${facts.briquetteDia}.`, opt`Our pellets come in ${facts.pelletDia}.`), 'Larger logs generally suit large boilers and kilns with manual feeding; pellets suit automatic screw feeders, pellet burners and gasifiers.')],
   ['How is pricing calculated?', 'Price is quoted per tonne in INR, based on grade, size, packing (bags or loose), monthly volume and delivery distance. Ask for a quote with your requirement.'],
-  ['What is the minimum order, and can we test a trial load first?', 'Minimum order: [PLACEHOLDER: minimum order quantity]. We can arrange a trial load so your boiler team can check combustion, steam output and ash before a monthly order.'],
+  ['What is the minimum order, and can we test a trial load first?', sentence(opt`Minimum order: ${facts.moq}.`, 'We can arrange a trial load so your boiler team can check combustion, steam output and ash before a monthly order.')],
   ['Are chemical binders or glues used?', 'No. Pressure and heat during pressing activate the natural lignin in wood and crop fibre, which holds the briquette or pellet together.'],
   ['How do briquettes compare with Indian thermal coal?', 'Indian thermal coal is typically high in ash and contains sulphur. Biomass briquettes are made from plant residue, are generally low in sulphur and usually leave less ash. Ash varies by raw material: rice husk grades carry more ash than sawdust grades.'],
   ['How should briquettes and pellets be stored?', 'Under a dry roof or tarpaulin, off damp ground, so they stay dry. Bagged fuel stacks neatly and makes less dust than loose coal.'],
-  ['Do you deliver to our plant?', 'Yes. We arrange truckloads to your plant gate, or you can collect ex-works with your own transport. Delivery area: [PLACEHOLDER: districts and states served].'],
+  ['Do you deliver to our plant?', sentence('Yes. We arrange truckloads to your plant gate, or you can collect ex-works with your own transport.', opt`Delivery area: ${facts.deliveryArea}.`)],
   ['What raw materials go into HN Greenfuel products?', 'Rice husk, sawdust, groundnut shell, mustard stalk, cotton stalk and sugarcane bagasse from farms and agro-processing mills in the region.'],
   ['How does buying briquettes help reduce stubble burning?', 'Steady demand for husk and stalks after harvest gives farmers and mills a way to earn from residue instead of burning it in the open.'],
   ['Can farmers or mill owners sell raw biomass to HN Greenfuel?', 'Yes. Farmers, FPOs, sawmills and rice mills with regular volumes of dry sawdust, husk, stalks or shells can share their details on our Raw Material Suppliers page.'],
@@ -277,12 +314,12 @@ export const workWith = ['Share your boiler or kiln type and monthly requirement
 
 // ---------- quality
 export const checks = [
-  { v: '[PLACEHOLDER: max %]', t: 'Moisture content', d: 'Checked on incoming raw material, after drying and on finished batches. Method: [PLACEHOLDER: test method or equipment].', why: 'Too much moisture wastes boiler heat and weakens the fuel in transport.' },
+  { v: '[PLACEHOLDER: max %]', t: 'Moisture content', d: sentence('Checked on incoming raw material, after drying and on finished batches.', opt`Method: ${facts.testMethod}.`), why: 'Too much moisture wastes boiler heat and weakens the fuel in transport.' },
   { v: '[PLACEHOLDER: % by grade]', t: 'Ash content', d: 'Watched by raw material, with screening to keep soil and grit out.', why: 'Lower ash means fewer grate cleanouts, less clinker and less ash disposal.' },
   { v: '[PLACEHOLDER: kcal/kg]', t: 'Calorific value', d: 'Tracked by raw-material mix and batch, so buyers know the heat to expect.', why: 'A predictable calorific value helps engineers plan fuel use and cost.' },
   { v: '[PLACEHOLDER: sizes]', t: 'Density & size', d: 'Checks on diameter, firmness and loose fines before packing or loading.', why: 'Dense, uniform fuel feeds smoothly and holds its shape during unloading.' },
 ];
-export const qualityNote = 'We will publish lab-tested values here. Until then, request a trial load to check the fuel on your own boiler; third-party or buyer-site testing is welcome. Certifications: [PLACEHOLDER: certifications, if any].';
+export const qualityNote = sentence('We will publish lab-tested values here. Until then, request a trial load to check the fuel on your own boiler; third-party or buyer-site testing is welcome.', opt`Certifications: ${facts.certifications}.`);
 
 // ---------- suppliers
 export const supplierPerks = [
@@ -323,6 +360,6 @@ export const terms = [
   ['External links', ['We are not responsible for third-party websites.']],
   ['Liability', ['To the extent allowed by law, we are not liable for indirect losses from use of this website.']],
   ['Changes', ['We may update these terms on this page.']],
-  ['Governing law', ['Laws of India; courts at [PLACEHOLDER: city of jurisdiction] have jurisdiction.']],
+  ['Governing law', [opt`Laws of India; courts at ${facts.jurisdiction} have jurisdiction.` || 'Laws of India.']],
   ['Contact', ['For questions about these terms, contact HN Greenfuel using the details below.']],
 ];

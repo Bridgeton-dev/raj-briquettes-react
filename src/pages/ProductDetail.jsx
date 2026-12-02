@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Photo from '../components/Photo.jsx';
 import { Page, Head, Arrow } from '../components/ui.jsx';
-import { products, specNote } from '../data.js';
+import { products, specNote, specPendingNote, has } from '../data.js';
 import { openEnquiry } from '../lib/enquiry.js';
 
 const PH = (s) => `[PLACEHOLDER: ${s}]`;
@@ -11,11 +11,15 @@ import NotFound from './NotFound.jsx';
 export default function ProductDetail() {
   const { slug } = useParams();
   const p = products.find((x) => x.slug === slug);
-  const [size, setSize] = useState(p ? p.sizes[0] : '');
+  const sizes = p ? p.sizes.filter(has) : [];
+  const [size, setSize] = useState(sizes[0] || '');
   if (!p) return <NotFound />;
   const q = (trial) => `/contact?product=${encodeURIComponent(p.name)}${trial ? '&trial=1' : ''}`;
   const others = products.filter((x) => x.slug !== slug);
-  const spec = [['Calorific value (GCV)', p.cv], ['Moisture', PH('max %')], ['Ash content', p.ash], ['Diameter', p.sizes.join(' / ')], ['Length', PH('mm')], ['Bulk density', PH('kg/m³')], ['Binder', 'None (natural lignin)'], ['Main raw material', p.feed]];
+  const specAll = [['Calorific value (GCV)', p.cv], ['Moisture', PH('max %')], ['Ash content', p.ash], ['Diameter', sizes.join(' / ')], ['Length', PH('mm')], ['Bulk density', PH('kg/m³')], ['Binder', 'None (natural lignin)'], ['Main raw material', p.feed]];
+  // rows without a real value are hidden; they appear automatically once the value is filled in data.js
+  const spec = specAll.filter(([, v]) => has(v));
+  const pending = spec.length < specAll.length;
   return (
     <Page>
       <section className="hero hero-plain hero-pd">
@@ -26,12 +30,12 @@ export default function ProductDetail() {
             <p className="eyebrow eyebrow-l" data-fade>Biomass fuel · HN Greenfuel</p>
             <h1 data-split>{p.name}</h1>
             <p className="hero-lede" data-fade>{p.long}</p>
-            <div className="sizepick" data-fade>
+            {sizes.length > 0 && <div className="sizepick" data-fade>
               <p id="sz">Available sizes</p>
               <div className="seg seg-l" role="radiogroup" aria-labelledby="sz">
-                {p.sizes.map((s) => <button key={s} type="button" role="radio" aria-checked={size === s} className={size === s ? 'on' : ''} onClick={() => setSize(s)}>{s}</button>)}
+                {sizes.map((s) => <button key={s} type="button" role="radio" aria-checked={size === s} className={size === s ? 'on' : ''} onClick={() => setSize(s)}>{s}</button>)}
               </div>
-            </div>
+            </div>}
             <div className="hero-act" data-fade>
               <button type="button" className="btn btn-amber" onClick={(e) => openEnquiry(p.name, e.currentTarget)} aria-haspopup="dialog">Get a quote <Arrow /></button>
               <Link to={q(true)} className="btn btn-glass">Request trial load</Link>
@@ -47,12 +51,12 @@ export default function ProductDetail() {
         <div className="wrap split split-top">
           <div>
             <Head eyebrow="Technical details" title={<>Fuel <em>specifications</em></>} />
-            <dl className="spec" data-stagger>{spec.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-            <p className="note">{specNote}</p>
+            {spec.length > 0 && <dl className="spec" data-stagger>{spec.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+            <p className="note">{pending ? `${specPendingNote} ${specNote}` : specNote}</p>
           </div>
           <div className="stack-cards" data-stagger>
             <div className="card"><p className="eyebrow">Best uses</p><h3 className="h4">Where it works well</h3><ul className="ticks">{p.uses.map((u) => <li key={u}>{u}</li>)}</ul></div>
-            <div className="card"><p className="eyebrow">Raw material</p><h3 className="h4">What it is made from</h3><p className="mute">{p.feed}</p></div>
+            {has(p.feed) && <div className="card"><p className="eyebrow">Raw material</p><h3 className="h4">What it is made from</h3><p className="mute">{p.feed}</p></div>}
             <div className="card"><p className="eyebrow">Packing &amp; dispatch</p><h3 className="h4">Supply options</h3><p className="mute">{p.supply}</p></div>
           </div>
         </div>

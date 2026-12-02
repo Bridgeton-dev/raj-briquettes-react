@@ -33,10 +33,10 @@ export default function GalleryGrid({ limit, filters = true }) {
       <ul className="ggrid" ref={grid} data-stagger={filters ? undefined : ''}>
         {list.map((g, i) => (
           <li key={g.img + cat} className="gitem">
-            <button type="button" className="gbtn" onClick={() => setIdx(i)} aria-label={`Open full-screen: ${g.t}`}>
+            {/* the whole card is the lightbox trigger (native button: Enter / Space open it) */}
+            <button type="button" className="gbtn" onClick={() => setIdx(i)} aria-label={`Open image: ${g.t}`} aria-haspopup="dialog">
               <Photo name={g.img} alt={g.alt} ratio="4 / 3" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
               <span className="gcap"><span className="gcat">{g.cat}</span><b>{g.t}</b></span>
-              <span className="gzoom" aria-hidden="true">⤢</span>
             </button>
           </li>
         ))}

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Page, PageHero } from '../components/ui.jsx';
-import { privacy, terms, site, ph } from '../data.js';
+import { privacy, terms, site, ph, has } from '../data.js';
 import { scrollToTarget } from '../lib/motion.js';
 
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -26,8 +26,7 @@ function LegalPage({ title, items }) {
             <div className="card">
               <p className="eyebrow">Contact details</p>
               <h3 className="h4">Questions or requests</h3>
-              <ul className="kv-list"><li><span>Business</span>{site.legal}</li><li><span>Email</span>{ph.email}</li><li><span>Phone</span>{ph.phone}</li><li><span>Address</span>{ph.address}</li></ul>
-              <p className="note">Contact details shown are placeholders.</p>
+              <ul className="kv-list">{[['Business', site.legal], ['Email', ph.email], ['Phone', ph.phone], ['Address', ph.address]].filter(([, v]) => has(v)).map(([k, v]) => <li key={k}><span>{k}</span>{v}</li>)}</ul>
               <Link to="/contact" className="link">Go to Contact page →</Link>
             </div>
             <button type="button" className="btn btn-line btn-sm" onClick={() => scrollToTarget(0)}>Back to top ↑</button>

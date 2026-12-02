@@ -1,7 +1,7 @@
 import Photo from '../components/Photo.jsx';
 import Quote from '../components/Quote.jsx';
 import { Page, PageHero, Head } from '../components/ui.jsx';
-import { checks, qualityNote } from '../data.js';
+import { checks, qualityNote, has } from '../data.js';
 
 export default function Quality() {
   return (
@@ -14,7 +14,7 @@ export default function Quality() {
             {checks.map((c, i) => (
               <li key={c.t} className="check">
                 <span className="check-n">{String(i + 1).padStart(2, '0')}</span>
-                <span className="check-v">{c.v}</span>
+                {has(c.v) && <span className="check-v">{c.v}</span>}
                 <h3>{c.t}</h3>
                 <p>{c.d}</p>
                 <p className="check-why"><b>Why it matters:</b> {c.why}</p>

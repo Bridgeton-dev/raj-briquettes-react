@@ -1,12 +1,12 @@
 import Photo from '../components/Photo.jsx';
 import SupplierForm from '../components/SupplierForm.jsx';
 import { Page, PageHero } from '../components/ui.jsx';
-import { supplierPerks, residueTypes } from '../data.js';
+import { supplierPerks, residueTypes, facts, opt, sentence } from '../data.js';
 
 export default function Suppliers() {
   return (
     <Page>
-      <PageHero img="husk" alt="Close-up of rice husk" pos="50% 50%" eyebrow="For farmers, aggregators & mills" title={<>Sell your crop residue <em>&amp; sawdust to us.</em></>} lede="HN Greenfuel buys clean, dry rice husk, sawdust, groundnut shell, mustard stalk, cotton stalk and bagasse. Purchase areas: [PLACEHOLDER: districts where we buy]." />
+      <PageHero img="husk" alt="Close-up of rice husk" pos="50% 50%" eyebrow="For farmers, aggregators & mills" title={<>Sell your crop residue <em>&amp; sawdust to us.</em></>} lede={sentence('HN Greenfuel buys clean, dry rice husk, sawdust, groundnut shell, mustard stalk, cotton stalk and bagasse.', opt`Purchase areas: ${facts.purchaseAreas}.`)} />
       <section className="sec">
         <div className="wrap split">
           <h2 className="sr-only">Why sell your residue to HN Greenfuel</h2>

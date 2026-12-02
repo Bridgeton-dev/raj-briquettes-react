@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import Photo from '../components/Photo.jsx';
 import { Page, PageHero, Head, Stats, Compare, Arrow } from '../components/ui.jsx';
-import { impact, impactNote } from '../data.js';
+import { impact, impactNote, has } from '../data.js';
 
 const loop = [
   ['Income for farmers & mills', 'Rice husk, sawdust, shells and stalks earn a payment instead of being a disposal problem.'],
@@ -42,7 +42,8 @@ export default function Sustainability() {
 
       <section className="sec">
         <div className="wrap">
-          <Head eyebrow="Our impact" title={<>Measured from <em>our own records.</em></>} />
+          {/* the 'measured' heading returns once any impact figure is real */}
+          <Head eyebrow="Our impact" title={impact.some((s) => has(s.value)) ? <>Measured from <em>our own records.</em></> : <>Where the impact <em>comes from.</em></>} />
           <Stats items={impact} />
           <p className="note">{impactNote}</p>
         </div>

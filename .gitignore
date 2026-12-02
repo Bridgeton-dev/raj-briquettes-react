@@ -5,3 +5,5 @@ shots
 ref
 .DS_Store
 ref2
+.env
+.env.local

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import Photo from '../components/Photo.jsx';
 import { Page, Head, Arrow } from '../components/ui.jsx';
 import { products, specNote } from '../data.js';
+import { openEnquiry } from '../lib/enquiry.js';
 
 const PH = (s) => `[PLACEHOLDER: ${s}]`;
 import NotFound from './NotFound.jsx';
@@ -32,7 +33,7 @@ export default function ProductDetail() {
               </div>
             </div>
             <div className="hero-act" data-fade>
-              <Link to={q(false)} className="btn btn-amber">Get a quote <Arrow /></Link>
+              <button type="button" className="btn btn-amber" onClick={(e) => openEnquiry(p.name, e.currentTarget)} aria-haspopup="dialog">Get a quote <Arrow /></button>
               <Link to={q(true)} className="btn btn-glass">Request trial load</Link>
             </div>
           </div>

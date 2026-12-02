@@ -1,12 +1,14 @@
 // HN Greenfuel (HN GREENFUEL ARGO INDUSTRIES PRIVATE LIMITED) — site content.
 // Structure adapted from a generic biomass-fuel reference layout; all brand, company and contact facts are the company's own.
 // Contact details are PLACEHOLDERS on purpose. Do not replace them with invented values.
+import { WA_NUMBER, waUrl } from './lib/whatsapp.js';
+
 export const site = {
   name: 'HN Greenfuel',
   legal: 'HN GREENFUEL ARGO INDUSTRIES PRIVATE LIMITED',
   region: 'Bihar, India',
   phone: '+91 XXXXX XXXXX',
-  whatsapp: '91XXXXXXXXXX', // placeholder; not a valid number, so wa.me opens without a recipient
+  whatsapp: WA_NUMBER, // from VITE_WHATSAPP_NUMBER via src/lib/whatsapp.js; placeholder 91XXXXXXXXXX until set
   email: 'hello@[your-domain].in',
   address: 'Plot [XX], [Industrial Area], [District], Bihar [PIN]',
   gst: 'GSTIN: [XXXXXXXXXXXXXXX]',
@@ -27,10 +29,8 @@ export const ph = {
   map: '[PLACEHOLDER: Google Maps link]',
 };
 
-export const waLink = (text = `Hello ${site.name}, I'd like to enquire about biomass briquettes & pellets.`) => {
-  const n = /^\d{10,15}$/.test(site.whatsapp) ? site.whatsapp : '';
-  return `https://wa.me/${n}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
-};
+// every wa.me link on the site goes through the one number in src/lib/whatsapp.js
+export const waLink = (text = `Hello ${site.name}, I'd like to enquire about biomass briquettes & pellets.`) => waUrl(text);
 export const telLink = () => (/\d{10}/.test(site.phone.replace(/\D/g, '')) ? `tel:${site.phone.replace(/\s/g, '')}` : '/contact');
 
 // ---------- navigation
@@ -183,6 +183,20 @@ export const products = [
   },
 ];
 export const productOptions = [...products.map((p) => p.name), 'Not sure yet — advise me'];
+
+// ---------- WhatsApp enquiry form options (only products and feedstocks already on the site)
+// Rice husk and sawdust are their own products; the other feedstocks go into the agro-mix grade.
+export const enquiryProductGroups = [
+  ['Products', ['Biomass briquettes (any grade)', ...products.map((p) => p.name)]],
+  ['Agro-mix by raw material', feedstocks.filter((f) => !/rice husk|sawdust/i.test(f)).map((f) => `Agro-mix briquettes — ${f.toLowerCase()}`)],
+  ['Other', ['Not sure yet — advise me']],
+];
+export const enquiryProducts = enquiryProductGroups.flatMap(([, o]) => o);
+export const qtyUnits = ['Tonnes', 'Kg', 'Tonnes per month'];
+export const applications = ['Boiler', 'Brick Kiln', 'Furnace', 'Foundry', 'Food Processing', 'Textile', 'Dairy', 'Other'];
+export const frequencies = ['One-time', 'Monthly', 'Regular supply'];
+// /contact?industry=… (Industries page) → closest Application option
+export const industryToApplication = { 'Industrial Boilers': 'Boiler', 'Brick Kilns': 'Brick Kiln', Foundries: 'Foundry', 'Food Processing': 'Food Processing', 'Textile & Dyeing': 'Textile', Dairies: 'Dairy' };
 export const specNote = 'Specifications marked [PLACEHOLDER] will be filled in from lab-tested values. Batch properties depend on raw material and should be checked on a trial load.';
 
 // ---------- industries (how biomass helps each)

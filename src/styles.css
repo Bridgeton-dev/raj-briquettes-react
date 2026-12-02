@@ -824,3 +824,33 @@ main:focus { outline: none; }
 .check-why b { color: var(--forest); }
 .qnote { display: grid; gap: 20px; margin-top: 32px; padding: 20px; border-radius: var(--r); background: var(--sand); align-items: center; }
 @media (min-width: 900px) { .qnote { grid-template-columns: 0.8fr 1.2fr; gap: 32px; padding: 24px; } }
+
+/* ---------- WhatsApp enquiry (v6): form additions + quick-Enquire modal. Theme colour #14382a (--forest) only. */
+.f > label { color: inherit; }
+.f-qty { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 8px; }
+.f-qty select { padding-right: 8px; }
+.btn-wa-send { gap: 10px; }
+.btn[disabled] { opacity: 0.6; cursor: not-allowed; transform: none; }
+.f-privacy { font-size: 13px; color: var(--mute); margin: -4px 0 0; text-align: center; }
+.f-status:empty { display: none; }
+.form-ok b { display: block; line-height: 1.4; }
+.f-fallback { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.f-fallback .btn { flex: 1 1 160px; }
+.form-ok .f-copied { color: var(--forest); font-weight: 500; }
+.form :focus-visible { outline-color: var(--forest); }
+
+.emodal { position: fixed; inset: 0; z-index: 110; display: flex; align-items: flex-end; justify-content: center; background: rgba(14, 42, 31, 0.62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: emIn 0.3s var(--ease-out); }
+@keyframes emIn { from { opacity: 0; } }
+.emodal-box { position: relative; width: 100%; max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--paper); color: var(--ink); border-radius: 22px 22px 0 0; padding: 18px 16px calc(20px + env(safe-area-inset-bottom)); box-shadow: 0 -20px 60px rgba(14, 42, 31, 0.35); animation: emUp 0.4s var(--ease-out); }
+@keyframes emUp { from { transform: translateY(40px); } }
+@media (min-width: 720px) { .emodal { align-items: center; padding: 24px; } .emodal-box { max-width: 720px; border-radius: 24px; padding: 26px 28px 28px; max-height: 90vh; } }
+.emodal-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 6px; }
+.emodal-head .eyebrow { margin-bottom: 6px; }
+.emodal-head h2 { color: var(--forest); margin: 0; }
+.emodal-head em { font-family: var(--serif); font-weight: 400; color: var(--forest); }
+.emodal-x { margin-left: auto; flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line-2); background: transparent; color: var(--forest); font-size: 24px; line-height: 1; cursor: pointer; }
+.emodal-x:hover { border-color: var(--forest); }
+.emodal :focus-visible { outline-color: var(--forest); }
+.emodal .form { padding: 0; box-shadow: none; background: transparent; border-radius: 0; }
+html.emodal-open { overflow: hidden; }
+html.emodal-open .wa-float { opacity: 0; pointer-events: none; }

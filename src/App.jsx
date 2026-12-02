@@ -18,6 +18,7 @@ import Contact from './pages/Contact.jsx';
 import { Privacy, Terms } from './pages/Legal.jsx';
 import NotFound from './pages/NotFound.jsx';
 import { products } from './data.js';
+import EnquiryModal from './components/EnquiryModal.jsx';
 
 // per-route <title> and meta description (set on route change below; no extra dependency)
 const titles = {
@@ -157,6 +158,7 @@ export default function App() {
       </main>
       <Footer />
       <WaFloat />
+      <EnquiryModal />
       <div className="curtain" ref={curtain} aria-hidden="true">
         <span className="curtain-mark"><Mark /> HN Greenfuel</span>
       </div>

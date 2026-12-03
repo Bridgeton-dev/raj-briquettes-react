@@ -160,6 +160,12 @@ Build passes (`npm run build`). All headless Chrome against `dist/`, scripts in 
 - **Pellets** have their own quick facts (GCV/ash "Follows the raw material").
 - Product titles in the brief's format use `titleName` ("Agro-mix Briquettes in Bihar: …").
 
+## 8. Deploy and the live domain
+
+- Commit `3695c92` on `main`; Vercel deployment `dpl_CmCpiHs1rnVaF6Y8fHoWY2k4cAv3` **READY** (bundle `index-0QVFs_QY.js`, same as the tested build).
+- **Domain finding:** the Vercel project's only domain is now **https://briquettes.vercel.app** (200 on `/`, `/sustainability` and the product routes, serving v8). **https://raj-briquettes-react.vercel.app now returns Vercel 404**: that domain is no longer attached to the project. v8 did not change any domain setting; it was changed outside this work.
+- As instructed, canonical URLs and JSON-LD use `https://raj-briquettes-react.vercel.app`, which currently 404s. **Decide which origin is the real one**: either re-attach `raj-briquettes-react.vercel.app` in Vercel → Project → Domains, or change the single constant `SITE_ORIGIN` in `src/data.js` to `https://briquettes.vercel.app` (or the final custom domain) and redeploy.
+
 ## Appendix A: `src/pages/ProductDetail.jsx` (full)
 
 ```jsx

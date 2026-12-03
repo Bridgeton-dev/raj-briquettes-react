@@ -17,7 +17,7 @@ import Suppliers from './pages/Suppliers.jsx';
 import Contact from './pages/Contact.jsx';
 import { Privacy, Terms } from './pages/Legal.jsx';
 import NotFound from './pages/NotFound.jsx';
-import { products } from './data.js';
+import { productBySlug, specValue, SITE_ORIGIN } from './data.js';
 import EnquiryModal from './components/EnquiryModal.jsx';
 
 // per-route <title> and meta description (set on route change below; no extra dependency)
@@ -39,7 +39,7 @@ const titles = {
 const descs = {
   '/': 'HN Greenfuel makes biomass briquettes and pellets (white coal) in Bihar from rice husk, sawdust, groundnut shell, mustard and cotton stalk and bagasse: a renewable alternative to coal for boilers, kilns and furnaces.',
   '/about': 'About HN GREENFUEL ARGO INDUSTRIES PRIVATE LIMITED: our mission, values, why we are based in Bihar, and how we turn crop and wood residue into biomass fuel.',
-  '/products': 'Sawdust, rice husk and agro-mix briquettes and biomass pellets: uses, raw materials, packing and supply options. Request specifications or a trial load.',
+  '/products': 'Sawdust, rice husk, groundnut shell, mustard stalk, cotton stalk, bagasse and agro-mix briquettes and biomass pellets: uses, typical specs and supply options. Request a quote or a trial load.',
   '/manufacturing': 'Sourcing, drying, crushing, densification, cooling, packing and dispatch: how HN Greenfuel makes biomass briquettes and pellets.',
   '/quality': 'How HN Greenfuel checks moisture, ash, calorific value and density on biomass briquettes and pellets, and how to book a trial load.',
   '/industries': 'Biomass briquettes and pellets for industrial boilers, brick kilns, foundries, food processing, textile, dairy, rice mills, hotels and hospitals.',
@@ -52,8 +52,13 @@ const descs = {
   '/terms': 'Terms of use for the HN Greenfuel website, enquiries and quotations.',
 };
 function seo(path) {
-  const p = path.startsWith('/products/') ? products.find((x) => `/products/${x.slug}` === path) : null;
-  if (p) return [`${p.name} — uses, raw material & specs | HN Greenfuel`, `${p.name} from HN Greenfuel, Bihar. ${p.d} Best for ${p.best.toLowerCase()}. Request a quote or trial load.`];
+  const p = path.startsWith('/products/') ? productBySlug(path.slice('/products/'.length)) : null;
+  if (p) {
+    const g = (p.specs || []).find((x) => x.key === 'gcv');
+    const a = (p.specs || []).find((x) => x.key === 'ash');
+    const typ = g && g.min != null && a ? ` Typical GCV ${specValue(g).replace(/^About /, '')}, ash ${specValue(a).replace(/^About /, '')}.` : '';
+    return [`${p.titleName} in Bihar: Uses, Specs and Quote | HN Greenfuel`, `${p.name} from HN Greenfuel, Bihar.${typ} Uses, typical specs, storage tips and FAQs. Get a quote or a trial load.`];
+  }
   if (titles[path]) return [titles[path], descs[path]];
   return ['Page not found | HN Greenfuel', 'This page could not be found. Browse HN Greenfuel biomass briquettes and pellets or request a quote.'];
 }
@@ -130,6 +135,13 @@ export default function App() {
     let m = document.querySelector('meta[name="description"]');
     if (!m) { m = document.createElement('meta'); m.setAttribute('name', 'description'); document.head.appendChild(m); }
     m.setAttribute('content', d);
+    // canonical on the live origin; none on the 404 page
+    const known = !!titles[shown.pathname] || (shown.pathname.startsWith('/products/') && !!productBySlug(shown.pathname.slice('/products/'.length)));
+    let c = document.querySelector('link[rel="canonical"]');
+    if (known) {
+      if (!c) { c = document.createElement('link'); c.setAttribute('rel', 'canonical'); document.head.appendChild(c); }
+      c.setAttribute('href', SITE_ORIGIN + shown.pathname);
+    } else if (c) c.remove();
   }, [shown.pathname]);
 
   return (

@@ -3,7 +3,7 @@ import Photo from '../components/Photo.jsx';
 import Quote from '../components/Quote.jsx';
 import GalleryGrid from '../components/GalleryGrid.jsx';
 import { Page, Head, Marquee, Stats, Compare, ProcessScroller, ProductCards, IndustryList, ImpactBand, Pricing, FaqList, WaButton, Arrow } from '../components/ui.jsx';
-import { heroFacts, faqs, site } from '../data.js';
+import { heroFacts, faqs, site, products, countWord, briquetteCount, pelletCount } from '../data.js';
 
 export default function Home() {
   return (
@@ -41,7 +41,7 @@ export default function Home() {
 
       <section className="sec sec-sand" id="products">
         <div className="wrap">
-          <Head eyebrow="Our products" title={<>Four grades. <em>Ready to fire.</em></>} lede="Three briquette grades and one pellet grade, each made from a different mix of local residue." action={<Link to="/products" className="btn btn-line">All products <Arrow /></Link>} />
+          <Head eyebrow="Our products" title={<>{countWord(products.length)} grades. <em>Ready to fire.</em></>} lede={`${countWord(briquetteCount)} briquette grades and ${countWord(pelletCount).toLowerCase()} pellet grade, each made from local crop or wood residue.`} action={<Link to="/products" className="btn btn-line">All products <Arrow /></Link>} />
           <ProductCards />
         </div>
       </section>

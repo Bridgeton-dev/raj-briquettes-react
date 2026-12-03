@@ -139,25 +139,46 @@ export const stats = [
   { icon: 'field', display: '04', unit: 'Consistent supply', label: 'Supply planned around your monthly requirement, so your boiler or kiln is not left short of fuel.' },
 ];
 
-// Comparison table: columns per mode — general, verifiable points only. Lab values are placeholders.
+// Comparison table: [parameter, biomass briquettes, biomass pellets, Indian thermal coal]. Typical ranges, not lab results.
 export const compareRows = [
   ['Source', 'Crop and wood residue', 'Crop and wood residue', 'Mined fossil fuel'],
   ['Renewable', 'Yes, residue is produced every season', 'Yes, residue is produced every season', 'No'],
-  ['Carbon type', 'Biogenic (from plants)', 'Biogenic (from plants)', 'Fossil'],
-  ['Sulphur', 'Generally low', 'Generally low', 'Present; varies by grade'],
-  ['Ash', 'Usually lower than Indian coal; varies by raw material', 'Usually lower than Indian coal; varies by raw material', 'Indian thermal coal is typically high-ash'],
-  ['Calorific value', facts.cvTypical, facts.cvTypical, 'Varies widely by grade'], // row hidden until the biomass value is real
-  ['Size and handling', 'Uniform logs; bagged or loose', 'Small, free-flowing; suits auto feeders', 'Irregular lumps and fines'],
-  ['Best suited for', 'Boilers, kilns and furnaces', 'Automatic feeders and burners', 'Coal-fired systems'],
+  ['Typical GCV', 'About 3,300–4,800 kcal/kg (wood and sawdust high, rice husk low)', 'Follows the raw material: about 3,300–4,800 kcal/kg', 'About 3,500–5,500 kcal/kg'],
+  ['Typical ash', 'Sawdust/wood about 1–3%; groundnut shell, mustard and cotton stalk about 3–8%; rice husk about 15–22%', 'Follows the raw material: about 1–3% for wood, higher for agro-residue', 'About 25–45%'],
+  ['Moisture', 'About 6–12%', 'About 6–12%', 'About 5–15% (varies by storage and grade)'],
+  ['Sulphur', 'Generally below 0.1–0.2%', 'Generally below 0.1–0.2%', 'About 0.3–0.8%'],
+  ['Form and size', 'Uniform cylindrical logs', 'Uniform pellets, 6–10 mm', 'Irregular lumps with fines'],
+  ['Density', 'About 900–1,200 kg/m³ (piece density)', 'About 550–700 kg/m³ (bulk density)', 'Varies by grade and size'],
+  ['Carbon source', 'Biogenic (plant-based, short carbon cycle)', 'Biogenic (plant-based, short carbon cycle)', 'Fossil'],
+  ['Ash handling', 'Lower ash volume for wood grades. Rice husk ash is silica-rich and may have uses (bricks, cement blending), subject to local checks', 'Lower ash volume for wood pellets; agro-residue pellets leave more', 'Large ash volume to remove and dispose of'],
+  ['Best suited for', 'Boilers, thermic fluid heaters, kilns, furnaces and dryers', 'Boilers, thermic fluid heaters, kilns, furnaces and dryers with automatic feeders', 'Coal-fired systems'],
 ];
 // Number bars stay hidden until real lab data is available (fill both and the bars render again).
 export const compareBars = [];
+// Cards under the table: title, 3 short points, optional illustrative example
 export const compareWhy = [
-  ['Environment', 'Renewable, plant-based fuel that is generally low in sulphur, and gives crop residue a use other than open burning.'],
-  ['Cost', 'Made from local residue, so the price is not tied to coal mines or imports. Compare your cost per unit of heat on a trial load.'],
-  ['Handling', 'Uniform logs or pellets, bagged or loose, usually with less ash to clear than Indian thermal coal. Rice husk grades carry more ash than sawdust grades.'],
+  { t: 'Environment', points: [
+    'Renewable, plant-based fuel, generally lower in sulphur than coal.',
+    'Gives crop and wood residue a use other than open burning.',
+    'Biogenic carbon: when it replaces coal, net fossil CO₂ is lower. The actual impact depends on the fuel replaced and plant efficiency.',
+  ] },
+  { t: 'Cost', points: [
+    'Made from local residue, so the price is less exposed to coal mine and import movements.',
+    'Compare cost per 1,000 kcal, not per tonne: price per kg ÷ GCV × 1,000.',
+    'Ask for a trial load to check the real cost in your own boiler.',
+  ], example: { label: 'Illustrative example, not a quote', lines: [
+    'Biomass at ₹8,000/t (₹8/kg) and 4,000 kcal/kg: 8 ÷ 4,000 × 1,000 = ₹2.00 per 1,000 kcal.',
+    'Coal at ₹10,000/t (₹10/kg) and 4,500 kcal/kg: 10 ÷ 4,500 × 1,000 = ₹2.22 per 1,000 kcal.',
+  ] } },
+  { t: 'Handling', points: [
+    'Uniform size gives steadier feeding than irregular lumps.',
+    'Usually less ash than coal for wood grades; rice husk grades carry more ash.',
+    'Keep dry, under cover. Supplied loose or bagged.',
+  ] },
 ];
 export const compareNote = 'General comparison. Actual results depend on raw material, coal grade, batch and boiler. Ask us for test data on your lot.';
+export const compareRangeNote = RANGE_NOTE;
+export const trialLink = `/contact?product=${encodeURIComponent('Biomass briquettes (any grade)')}&trial=1`;
 
 // Home: 5 steps; Manufacturing: 7 stages (sourcing → drying → crushing → densification → cooling → packing → dispatch)
 export const steps = [
@@ -182,48 +203,24 @@ export const pressOut = {
   briquettes: { t: 'Briquettes', img: 'press', alt: 'Briquetting press compressing biomass into a solid cylindrical log', d: 'A briquetting press forces the material through a die to form solid logs, cut to length.' },
 };
 
-// ---------- products (tech specs are placeholders until lab-tested values are supplied)
-const PH_CV = '[PLACEHOLDER: kcal/kg]';
-const PH_ASH = '[PLACEHOLDER: ash %]';
-export const products = [
-  {
-    slug: 'sawdust-briquettes', short: 'Sawdust', name: 'Sawdust briquettes', d: 'Dense fuel logs pressed from wood sawdust, for boilers and furnaces.', img: 'sizes', alt: 'Hollow cylindrical biomass briquettes in three diameters',
-    long: 'Pressed from clean wood sawdust and shavings. Sawdust briquettes are dense, uniform logs that give steady heat in solid-fuel boilers, thermic fluid heaters and furnaces. Wood residue usually burns with less ash than crop-residue fuels.',
-    cv: PH_CV, ash: PH_ASH, sizes: ['[PLACEHOLDER: diameter]'], feed: 'Sawdust and wood shavings from timber mills', best: 'Boilers and thermic fluid heaters',
-    uses: ['Steam and hot-water boilers', 'Thermic fluid heaters', 'Textile and dyeing plants', 'Food processing', 'Hotels and hospitals'],
-    supply: 'Supplied in bags or as loose truckloads, based on your unloading setup. Trial loads on request.',
-  },
-  {
-    slug: 'rice-husk-briquettes', short: 'Rice husk', name: 'Rice husk briquettes', d: 'Economical white coal made from rice husk, a plentiful residue in Bihar.', img: 'stack', alt: 'Neatly stacked hollow rice husk briquettes',
-    long: 'Pressed from dried rice husk, one of the most plentiful crop residues in Bihar. Rice husk briquettes are an economical fuel for rice mills, brick kilns and large solid-fuel boilers. Rice husk naturally carries more ash than wood, so it suits systems that handle ash easily.',
-    cv: PH_CV, ash: PH_ASH, sizes: ['[PLACEHOLDER: diameter]'], feed: 'Rice husk from local rice mills', best: 'Rice mills, kilns and large boilers',
-    uses: ['Rice mills and parboiling', 'Brick kilns', 'Industrial steam boilers', 'Drying units', 'Agro-processing'],
-    supply: 'Supplied in bags or as loose bulk truckloads. Trial loads on request.',
-  },
-  {
-    slug: 'agro-mix-briquettes', short: 'Agro-mix', name: 'Agro-mix briquettes', d: 'Fuel made from groundnut shell, crop stalks and bagasse.', img: 'raw', alt: 'Raw agricultural residues used in agro-mix briquettes',
-    long: 'Made from screened blends of groundnut shell, mustard stalk, cotton stalk and sugarcane bagasse. Using several residues helps keep supply steady across harvest seasons. A practical general-purpose fuel for multi-fuel boilers and kilns.',
-    cv: PH_CV, ash: PH_ASH, sizes: ['[PLACEHOLDER: diameter]'], feed: 'Groundnut shell, mustard stalk, cotton stalk and bagasse', best: 'Multi-fuel boilers and kilns',
-    uses: ['Multi-fuel industrial boilers', 'Brick kilns', 'Food and dairy plants', 'Paper and packaging units', 'Process heating'],
-    supply: 'Available in bags or loose truckloads, as a trial load or regular monthly supply.',
-  },
-  {
-    slug: 'biomass-pellets', short: 'Pellets', name: 'Biomass pellets', d: 'Small, free-flowing pellets for automatic feeders and burners.', img: 'pellets', alt: 'Close-up of dense cylindrical biomass fuel pellets',
-    long: 'Small cylindrical pellets for screw feeders, automatic pellet burners, hot-air generators and gasifiers. Their small, even size allows controlled feeding and less manual firing.',
-    cv: PH_CV, ash: PH_ASH, sizes: ['[PLACEHOLDER: diameter]'], feed: '[PLACEHOLDER: pellet raw-material mix]', best: 'Automatic burners and feeders',
-    uses: ['Automatic pellet burners', 'Biomass gasifiers', 'Hotel and hospital water heaters', 'Commercial kitchens and bakeries', 'Co-firing in boilers'],
-    supply: 'Packed in bags; bulk supply on request.',
-  },
-];
+// ---------- products: one data file (src/data/products.js) feeds the cards, the /products/:slug template and the enquiry list
+import { products, RANGE_NOTE } from './data/products.js';
+export { products, productBySlug, specValue, orderSteps, supplyNote, RANGE_NOTE } from './data/products.js';
+export const SITE_ORIGIN = 'https://raj-briquettes-react.vercel.app';
+const NUM_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+export const countWord = (n) => NUM_WORDS[n] || String(n);
+export const briquetteCount = products.filter((p) => !/pellet/i.test(p.slug)).length;
+export const pelletCount = products.length - briquetteCount;
 export const productOptions = [...products.map((p) => p.name), 'Not sure yet — advise me'];
 
 // ---------- WhatsApp enquiry form options (only products and feedstocks already on the site)
-// Rice husk and sawdust are their own products; the other feedstocks go into the agro-mix grade.
+// Every product in src/data/products.js is listed; a feedstock only gets an "Agro-mix — …" option while it has no product of its own.
+const ownProduct = (f) => products.some((p) => p.name.toLowerCase().startsWith(f.toLowerCase()));
 export const enquiryProductGroups = [
   ['Products', ['Biomass briquettes (any grade)', ...products.map((p) => p.name)]],
-  ['Agro-mix by raw material', feedstocks.filter((f) => !/rice husk|sawdust/i.test(f)).map((f) => `Agro-mix briquettes — ${f.toLowerCase()}`)],
+  ['Agro-mix by raw material', feedstocks.filter((f) => !ownProduct(f)).map((f) => `Agro-mix briquettes — ${f.toLowerCase()}`)],
   ['Other', ['Not sure yet — advise me']],
-];
+].filter(([, o]) => o.length);
 export const enquiryProducts = enquiryProductGroups.flatMap(([, o]) => o);
 export const qtyUnits = ['Tonnes', 'Kg', 'Tonnes per month'];
 export const applications = ['Boiler', 'Brick Kiln', 'Furnace', 'Foundry', 'Food Processing', 'Textile', 'Dairy', 'Other'];

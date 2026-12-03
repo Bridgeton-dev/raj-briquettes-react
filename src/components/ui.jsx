@@ -1,10 +1,10 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Photo from './Photo.jsx';
 import { pageFx, ScrollTrigger } from '../lib/motion.js';
 import { openEnquiry } from '../lib/enquiry.js';
 import {
-  feedstocks, stats, compareRows, compareBars, compareWhy, compareNote, steps, products, industries,
+  feedstocks, stats, compareRows, compareBars, compareWhy, compareNote, compareRangeNote, trialLink, steps, products, industries,
   impact, impactNote, pricing, faqs, waLink, has,
 } from '../data.js';
 
@@ -120,7 +120,7 @@ export function Stats({ items = stats, dark }) {
   );
 }
 
-export function Compare() {
+export function Compare({ calc = true }) {
   const [mode, setMode] = useState('briquettes');
   const col = mode === 'briquettes' ? 1 : 2;
   return (
@@ -137,16 +137,19 @@ export function Compare() {
           ))}
         </div>
       </div>
-      <div className="cmp-table" data-fade>
-        <table>
-          <thead><tr><th scope="col">Parameter</th><th scope="col" className="hl">Biomass {mode}</th><th scope="col">Indian thermal coal</th></tr></thead>
-          <tbody>
+      {/* ≥560px: the table; below that each row stacks (CSS only, explicit roles keep the table semantics) */}
+      <div className="cmp-table cmp-stack" data-fade>
+        <table role="table">
+          <caption className="sr-only">Biomass {mode} compared with Indian thermal coal. {compareRangeNote}</caption>
+          <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Parameter</th><th scope="col" role="columnheader" className="hl">Biomass {mode}</th><th scope="col" role="columnheader">Indian thermal coal</th></tr></thead>
+          <tbody role="rowgroup">
             {compareRows.filter((r) => has(r[col])).map((r) => (
-              <tr key={r[0]}><th scope="row">{r[0]}</th><td className="hl" key={mode}>{r[col]}</td><td>{r[3]}</td></tr>
+              <tr key={r[0]} role="row"><th scope="row" role="rowheader">{r[0]}</th><td role="cell" className="hl" key={mode} data-label={`Biomass ${mode}`}>{r[col]}</td><td role="cell" data-label="Indian thermal coal">{r[3]}</td></tr>
             ))}
           </tbody>
         </table>
       </div>
+      <p className="note cmp-range" data-fade>{compareRangeNote}</p>
       {compareBars.length > 0 && <div className="bars" data-fade>
         <p className="bars-t">Quick visual: ash &amp; calorific value</p>
         <p className="bars-key"><span className="k k-coal">Indian thermal coal</span><span className="k k-bio">Biomass briquettes / pellets</span></p>
@@ -163,9 +166,75 @@ export function Compare() {
         ))}
       </div>}
       <ul className="why3" data-stagger>
-        {compareWhy.map(([t, d]) => <li key={t}><h4>{t}</h4><p>{d}</p></li>)}
+        {compareWhy.map((c) => (
+          <li key={c.t}>
+            <h4>{c.t}</h4>
+            <ul className="why3-pts">{c.points.filter(has).map((x) => <li key={x}>{x}</li>)}</ul>
+            {c.example && <div className="why3-ex"><p className="why3-ex-l">{c.example.label}</p>{c.example.lines.map((x) => <p key={x}>{x}</p>)}</div>}
+          </li>
+        ))}
       </ul>
+      {calc && <CostCalc />}
       <p className="note">{compareNote}</p>
+      <div className="cmp-act" data-fade><Link to={trialLink} className="btn btn-amber">Request trial load <Arrow /></Link></div>
+    </div>
+  );
+}
+
+// ---------- "Fuel cost per unit of heat": client-side only, no dependencies.
+// ₹ per tonne ÷ kcal per kg = ₹ per 1,000 kcal (₹/t = ₹ per 1,000 kg). Empty, zero or invalid input shows "—", never NaN.
+export const parseNum = (v) => {
+  const t = String(v == null ? '' : v).replace(/[,₹\s]/g, '');
+  if (!t) return null;
+  const n = Number(t);
+  return Number.isFinite(n) && n > 0 ? n : NaN; // null = empty, NaN = invalid / zero
+};
+export const per1000kcal = (pricePerTonne, gcvKcalKg) => {
+  const p = parseNum(pricePerTonne), g = parseNum(gcvKcalKg);
+  return p > 0 && g > 0 ? p / g : null;
+};
+export const pctDiff = (bio, coal) => (bio > 0 && coal > 0 ? ((bio - coal) / coal) * 100 : null);
+const rupees = (n) => (n == null ? '—' : `₹${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+
+export function CostCalc() {
+  const uid = useId().replace(/:/g, '');
+  const [v, setV] = useState({ bp: '', bg: '4000', cp: '', cg: '' });
+  const fields = [
+    ['bp', 'Biomass price (₹ per tonne)', 'e.g. 8000'],
+    ['bg', 'Biomass GCV (kcal/kg)', 'e.g. 4000'],
+    ['cp', 'Coal price (₹ per tonne)', 'e.g. 10000'],
+    ['cg', 'Coal GCV (kcal/kg)', 'e.g. 4500'],
+  ];
+  const bio = per1000kcal(v.bp, v.bg);
+  const coal = per1000kcal(v.cp, v.cg);
+  const d = pctDiff(bio, coal);
+  const diffText = d == null ? 'Fill in all four fields to compare.'
+    : Math.abs(d) < 0.5 ? 'About the same cost per unit of heat at these inputs.'
+      : `Biomass is ${Math.abs(d).toFixed(1)}% ${d < 0 ? 'lower' : 'higher'} than coal per unit of heat at these inputs.`;
+  return (
+    <div className="card calc" data-fade>
+      <h4 className="h4" id={`${uid}-t`}>Fuel cost per unit of heat</h4>
+      <p className="mute">Enter your prices and the GCV of each fuel. The result is the fuel cost per 1,000 kcal.</p>
+      <div className="calc-grid" role="group" aria-labelledby={`${uid}-t`}>
+        {fields.map(([k, l, ph]) => {
+          const bad = Number.isNaN(parseNum(v[k]));
+          return (
+            <label className="f" key={k} htmlFor={`${uid}-${k}`}>
+              <span>{l}</span>
+              <input id={`${uid}-${k}`} type="text" inputMode="decimal" autoComplete="off" value={v[k]} placeholder={ph}
+                aria-invalid={bad} aria-describedby={bad ? `${uid}-${k}-e` : undefined}
+                onChange={(e) => setV({ ...v, [k]: e.target.value })} />
+              {bad && <span className="f-err" id={`${uid}-${k}-e`}>Enter a number above 0.</span>}
+            </label>
+          );
+        })}
+      </div>
+      <dl className="calc-out" aria-live="polite">
+        <div><dt>Biomass</dt><dd data-calc="bio">{rupees(bio)}{bio != null && <small> per 1,000 kcal</small>}</dd></div>
+        <div><dt>Coal</dt><dd data-calc="coal">{rupees(coal)}{coal != null && <small> per 1,000 kcal</small>}</dd></div>
+        <div className="calc-diff"><dt>Difference</dt><dd data-calc="diff">{diffText}</dd></div>
+      </dl>
+      <p className="note">For comparison only. Not a quote.</p>
     </div>
   );
 }
@@ -203,12 +272,12 @@ export function ProductCards({ list = products, h = 'h3' }) {
       {list.map((p) => (
         <li className="pcard" key={p.slug}>
           <Link to={`/products/${p.slug}`} className="pcard-img" aria-label={`${p.name} — specifications`} tabIndex={-1}>
-            <Photo name={p.img} alt={p.alt} ratio="4 / 3" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
+            <Photo name={p.heroImage.img} alt={p.heroImage.alt} tag={p.heroImage.tag} ratio="4 / 3" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
           </Link>
           <div className="pcard-b">
             <H className="pcard-t"><Link to={`/products/${p.slug}`}>{p.name}</Link></H>
             <p className="mute">{p.d}</p>
-            <dl className="pcard-spec">{has(p.feed) && <div><dt>Raw material</dt><dd>{p.feed}</dd></div>}{has(p.best) && <div><dt>Best for</dt><dd>{p.best}</dd></div>}</dl>
+            <dl className="pcard-spec">{has(p.rawMaterial) && <div><dt>Raw material</dt><dd>{p.rawMaterial}</dd></div>}{has(p.best) && <div><dt>Best for</dt><dd>{p.best}</dd></div>}</dl>
             {has(p.sizes) && <p className="chips">{p.sizes.filter(has).map((s) => <span key={s}>{s}</span>)}</p>}
             <div className="pcard-act">
               <Link to={`/products/${p.slug}`} className="link">Details &amp; specs <Arrow /></Link>

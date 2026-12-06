@@ -932,3 +932,38 @@ html.emodal-open .wa-float { opacity: 0; pointer-events: none; }
 .pd-cta .btn { white-space: normal; text-align: center; padding-top: 10px; padding-bottom: 10px; }
 .why3 .why3-ex p { font-size: 14px; color: var(--forest); }
 .why3 .why3-ex .why3-ex-l { font-size: 11.5px; color: var(--leaf); }
+
+/* ---------- v9: Expo-style frosted glass header + mobile menu, glass footer */
+.hdr::before { background: rgba(14, 42, 31, 0.9); border-color: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 28px -12px rgba(0, 0, 0, 0.45); }
+.hdr.scrolled::before { background: rgba(245, 240, 228, 0.97); border-color: rgba(20, 56, 42, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(14, 42, 31, 0.06), 0 14px 36px -16px rgba(14, 42, 31, 0.35); }
+.menu { background: radial-gradient(120% 70% at 100% 0%, #1d4a37 0%, var(--deep) 60%); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 24px 60px -18px rgba(0, 0, 0, 0.55); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hdr::before { background: linear-gradient(180deg, rgba(20, 56, 42, 0.62), rgba(14, 42, 31, 0.56)); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); }
+  .hdr.scrolled::before { background: linear-gradient(180deg, rgba(251, 248, 240, 0.8), rgba(245, 240, 228, 0.74)); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+  html.lock .hdr::before, .hdr.menu-open::before { background: rgba(14, 42, 31, 0.78); }
+  .menu { background: linear-gradient(180deg, rgba(29, 74, 55, 0.74), rgba(14, 42, 31, 0.8)); -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%); }
+  .menu-scrim { background: rgba(9, 24, 18, 0.3); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+}
+
+.ftr { position: relative; isolation: isolate; padding-top: 56px; background: var(--deep); }
+.ftr::before { content: ''; position: absolute; z-index: -1; inset: -10% -20% auto; height: 620px; pointer-events: none;
+  background: radial-gradient(40% 55% at 22% 30%, rgba(227, 163, 58, 0.2), transparent 70%), radial-gradient(45% 60% at 80% 20%, rgba(46, 107, 69, 0.45), transparent 70%); filter: blur(10px); }
+.ftr-top { position: relative; padding: 28px 22px; border-radius: 26px; background: rgba(20, 56, 42, 0.72); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 30px 60px -30px rgba(0, 0, 0, 0.6); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ftr-top { background: linear-gradient(160deg, rgba(245, 240, 228, 0.08), rgba(245, 240, 228, 0.03)); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); }
+}
+.ftr-col { gap: 0; }
+.ftr-col h3 { display: flex; align-items: center; gap: 8px; padding-bottom: 12px; margin-bottom: 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.ftr-col h3::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 10px rgba(227, 163, 58, 0.7); }
+.ftr-col a { transition: color 0.25s, transform 0.3s var(--ease-out), opacity 0.25s; }
+.ftr-col a:hover { transform: translateX(3px); }
+.ftr-contact span { padding: 6px 0; line-height: 1.5; }
+@media (min-width: 768px) { .ftr-top { padding: 40px 36px; border-radius: 30px; } }
+@media (min-width: 1024px) { .ftr-top { padding: 48px 44px; } }
+.ftr-word { margin: 48px 0 24px; }
+.credits { padding: 0 4px; }
+.ftr-bot { margin-top: 22px; padding: 6px 8px 6px 18px; border-top: 0; border-radius: 999px; background: rgba(245, 240, 228, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); }
+.ftr-legal a { padding: 0 6px; border-radius: 999px; transition: color 0.25s; }
+.ftr-legal a:hover { color: var(--amber); }
+@media (max-width: 767px) { .ftr-bot { border-radius: 20px; padding: 14px 16px 6px; gap: 4px; } }
+@media (prefers-reduced-motion: reduce) { .ftr-col a:hover { transform: none; } }
